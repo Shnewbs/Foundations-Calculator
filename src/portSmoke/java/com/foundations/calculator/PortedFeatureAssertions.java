@@ -20,7 +20,14 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 /** Behaviour restored from the 1.12.2 mod, driven through vanilla entry points. */
 public final class PortedFeatureAssertions {
-    public static void run(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> assertions){
+    /** Worlds are random: hills may bury the usual height, which blocks lines of sight and starves crops of light. */
+    private static BlockPos openSky(ServerLevel level,BlockPos origin){
+        int y=origin.getY();
+        for(var column:BlockPos.betweenClosed(origin.offset(-5,0,-5),origin.offset(5,0,11))){level.getChunkAt(column);y=Math.max(y,level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,column.getX(),column.getZ())+3);}
+        return origin.atY(y);
+    }
+    public static void run(ServerLevel level,BlockPos origin,BiConsumer<Boolean,String> assertions){
+        var pos=openSky(level,origin);
         var failed=new ArrayList<String>();BiConsumer<Boolean,String> check=(passed,message)->{if(passed)assertions.accept(true,message);else failed.add(message);};
         leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);transactions(level,pos,check);snapshots(level,check);
         assertions.accept(failed.isEmpty(),"Ported features: "+String.join(" | ",failed));

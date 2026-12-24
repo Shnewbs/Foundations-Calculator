@@ -97,7 +97,7 @@ public final class CalculatorScreen extends AbstractContainerScreen<CalculatorMe
         }
         g.fill(leftPos+16,topPos+82,leftPos+214,topPos+84,ClientConfig.color(ClientConfig.SLOT,0x101820));
         g.fill(leftPos+16,topPos+82,leftPos+16+(int)(198*Math.min(1,menu.progress())),topPos+84,ClientConfig.color(ClientConfig.PROGRESS,0x45cbd3));
-        if(menu.machine==null||menu.machine.usesEnergy()||menu.kind.endsWith("_processor"))g.drawString(font,menu.kind.endsWith("_processor")?String.format("Stored: %,d points",menu.points()):EnergyDisplay.formatPreferred(menu.energyLong(),menu.capacityLong()),leftPos+16,topPos+116,ClientConfig.color(ClientConfig.TEXT,0x7ee3ce),false);
+        if(menu.machine==null||menu.machine.usesEnergy()||menu.kind.endsWith("_processor"))g.drawString(font,menu.kind.endsWith("_processor")?String.format("Stored: %,d points",menu.points()):EnergyDisplay.formatPreferred(menu.energyLong(),menu.capacityLong()),leftPos+16,topPos+118,ClientConfig.color(ClientConfig.TEXT,0x7ee3ce),false);
         if(!menu.kind.endsWith("greenhouse")&&!sidesOpen){
             int statusY=statusY();
             String status=statusText();

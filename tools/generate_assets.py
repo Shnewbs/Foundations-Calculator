@@ -131,7 +131,15 @@ for e in entries:
  else:
   if id.endswith(('_sapling','_leaves')):base['render_type']='minecraft:cutout'
   write(A/'models/block'/f'{id}.json',base)
-  if id in machines:states={f'facing={side}':{'model':defaultmodel,'y':rot} for side,rot in [('north',0),('east',90),('south',180),('west',270)]}
+  if id in ['calculator_locator','calculator_plug','rain_sensor']:
+   write(A/'models/block'/f'{id}_on.json',derived(defaults,variants['active']['true']));states={'powered=false':{'model':defaultmodel},'powered=true':{'model':defaultmodel+'_on'}}
+  elif id=='gas_lantern_off':
+   for lit,name in [('false','off'),('true','on')]:
+    lamp='gas_lantern_'+name;tex={'0':N+':legacy_calculator/model/'+lamp}
+    for suffix,parent in [('','lantern'),('_wall','lantern_side')]:write(A/'models/block'/f'{lamp}{suffix}.json',{'parent':N+':legacy_calculator/block/'+parent,'textures':tex})
+    states[f'powered={lit},wall=false']={'model':N+':block/'+lamp}
+    for side,rot in [('east',0),('south',90),('west',180),('north',270)]:states[f'facing={side},powered={lit},wall=true']={'model':N+':block/'+lamp+'_wall','y':rot}
+  elif id in machines:states={f'facing={side}':{'model':defaultmodel,'y':rot} for side,rot in [('north',0),('east',90),('south',180),('west',270)]}
   else:states={'':{'model':defaultmodel}}
  if states:write(A/'blockstates'/f'{id}.json',{'variants':states})
  if not id.startswith('crop_'):write(A/'models/item'/f'{id}.json',{'parent':defaultmodel})

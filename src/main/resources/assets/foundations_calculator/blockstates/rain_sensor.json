@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "powered=false": {
       "model": "foundations_calculator:block/rain_sensor"
+    },
+    "powered=true": {
+      "model": "foundations_calculator:block/rain_sensor_on"
     }
   }
 }

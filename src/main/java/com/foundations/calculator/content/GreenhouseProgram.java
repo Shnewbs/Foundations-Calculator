@@ -69,7 +69,7 @@ public final class GreenhouseProgram {
         return FoundationsPlants.accepts(stack,tier(m));
     }
     private static boolean matches(BlockState s,GreenhouseBlueprint.BlockType type){return switch(type){
-        case LOG->s.is(BlockTags.LOGS);case STAIRS->s.is(BlockTags.WOODEN_STAIRS);case PLANKS->s.is(BlockTags.PLANKS);
+        case LOG->s.is(BlockTags.LOGS);case STAIRS->s.is(BlockTags.STAIRS)||s.getBlock() instanceof StairBlock;case PLANKS->s.is(BlockTags.PLANKS);
         case GLASS->s.getBlock() instanceof TransparentBlock||s.getBlock() instanceof StainedGlassBlock||BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath().contains("glass");};}
     private static boolean checkBlueprint(MachineBlockEntity m){
         for(var part:blueprint(m))if(!m.getLevel().hasChunkAt(part.pos())||!matches(m.getLevel().getBlockState(part.pos()),part.type())){m.program.putLong("MissingPos",part.pos().asLong());return false;}m.program.remove("MissingPos");return true;

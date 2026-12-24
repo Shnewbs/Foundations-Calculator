@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "powered=false": {
       "model": "foundations_calculator:block/calculator_plug"
+    },
+    "powered=true": {
+      "model": "foundations_calculator:block/calculator_plug_on"
     }
   }
 }

@@ -1,7 +1,20 @@
 {
   "variants": {
-    "": {
-      "model": "foundations_calculator:block/module_workstation"
+    "facing=north": {
+      "model": "foundations_calculator:block/module_workstation",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "foundations_calculator:block/module_workstation",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "foundations_calculator:block/module_workstation",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "foundations_calculator:block/module_workstation",
+      "y": 270
     }
   }
 }

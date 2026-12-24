@@ -106,7 +106,7 @@ public final class Content {
         addBlock("rain_sensor",()->new MachineBlock(ContentProperties.block("rain_sensor",BlockBehaviour.Properties.of().strength(1.0f,12.0f).lightLevel(s->9).noOcclusion())),true,false);
         addBlock("stone_assimilator",()->new MachineBlock(ContentProperties.block("stone_assimilator",BlockBehaviour.Properties.of().strength(1.0f,12.0f).lightLevel(s->9).noOcclusion())),true,false);
         addBlock("algorithm_assimilator",()->new MachineBlock(ContentProperties.block("algorithm_assimilator",BlockBehaviour.Properties.of().strength(1.0f,12.0f).lightLevel(s->9).noOcclusion())),true,false);
-        addBlock("gas_lantern_off",()->new MachineBlock(ContentProperties.block("gas_lantern_off",BlockBehaviour.Properties.of().strength(0.1f,6f).noOcclusion().lightLevel(s->s.getValue(MachineBlock.ACTIVE)?15:0))),true,false);
+        addBlock("gas_lantern_off",()->new GasLanternBlock(ContentProperties.block("gas_lantern_off",BlockBehaviour.Properties.of().strength(0.1f,6f).noOcclusion().lightLevel(s->s.getValue(MachineBlock.ACTIVE)?15:0))),true,false);
         addBlock("lantern",()->new LanternBlock(ContentProperties.block("lantern",BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN))),false,false);
         addBlock("scarecrow",()->new MachineBlock(ContentProperties.block("scarecrow",BlockBehaviour.Properties.of().strength(0.5f,14.399999999999999f).noOcclusion())),true,false);
         addBlock("amethyst_log",()->new RotatedPillarBlock(ContentProperties.block("amethyst_log",BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG))),false,false);

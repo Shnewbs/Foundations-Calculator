@@ -35,16 +35,29 @@ def main():
 
 First build for Minecraft 26.4.1. It carries the full RC1 feature set.
 
-Jade fix: the 26.x builds failed to start the game client when Jade was installed,
-because Jade rejects a data provider that is also its tooltip provider. They are now
-separate, and release checks start the real client with the integrations loaded.
+First build for Minecraft 26.4.1 (NeoForge 26.4.1.5-beta or newer).
 
-Loot fix: Minecraft 26.3 renamed the loot table condition fields and silently ignores
-the old ones. Amethyst, tanzanite, pear and diamond leaves therefore always dropped leaf
-blocks and never saplings, and immature broccoli, prunae and fiddledew always dropped
-their produce. Drops now match the other versions: 5% saplings, leaf blocks only with
-shears or silk touch, and produce only from mature crops.
-The 26.3 RC1 build had this loot problem; 26.1.2 and 1.21.1 were not affected.
+Fixed since 26.4.1 development builds and earlier release candidates:
+- Fix behaviour lost to renamed Minecraft methods: installed smelting and nutrition modules work in the background again, connected glass, stone and pipes update when a neighbour changes, and machine energy, progress and lids reach clients. No 26.4.1 build was published with this bug.
+- Fix every connected player being kicked when `/reload` adds a recipe that uses a new item tag.
+- Fix item duplication or loss when another mod moved items through two faces of one machine in a transaction that was then cancelled.
+- Fix Conductor Masts and Weather Stations vanishing while still in view.
+- Calculator Screens show storage above 2,147,483,647 FE, and `/foundations power inspect` reports a full receiver as full.
+- Greenhouses harvest torchflowers, pitcher plants and sweet berries. They were planted but never collected, which blocked the plot.
+- JEI/EMI recipe fill puts extractor ingredients in the feed slot instead of the fuel slot.
+- Recipes that name an exact item win over recipes that accept a tag, so stained-glass recipes work again.
+- Weather Station dishes point at their mast whichever way the block faces.
+- The Mods > Config screen shows readable names, and guide live values keep loading on slow or frozen servers.
+
+Restored from the original 1.12.2 mod:
+- Fabrication Chamber: choose the device to build, queue or repeat it, and use circuits from connected Storage Chambers. Automatic mode is unchanged.
+- Jump Module: teleports you onto the block you are looking at, up to 500 blocks away in loaded chunks, for 1,000 FE with a 50-tick cooldown. It previously only pushed you upwards. Servers get new `teleportCost`, `teleportCooldown` and `range` settings; the old `cost`, `cooldown` and `velocity` settings are no longer used.
+- Dispensers throw grenades, baby grenades, small stone and soil. The server setting that disables grenades also applies here.
+- Pear and diamond leaves stop growing at the stage that gives both products, and always give the main one. The Algorithm Assimilator gets the second product from half of its harvests.
+- Calculator Screens are thin, have no collision, fall off with their wall and drop the item that places them. Other low or narrow machines have matching outlines.
+- Use a circuit or soil on a Calculator Plug to insert it.
+
+Existing worlds can update directly; back up first, as with any prerelease.
 
 Native unit tests: {audit['unit_tests']}. Server/integration, minimum-loader and
 real-client evidence is required by the publication workflows. Audit attached.

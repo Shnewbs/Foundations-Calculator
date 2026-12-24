@@ -16,7 +16,8 @@ public enum MachineStatus {
     NEED_LOCATOR("Insert bound Locator Module"), NEED_OWNER("Bound owner is not online"),
     WAITING_LIGHTNING("Waiting for lightning"), NEED_GREENHOUSE("Connect Flawless Greenhouse"),
     GAS_CONTROLLED("CO2 target reached"), GAS_RUNNING("Supplying CO2"),
-    CHECK_TREE("Needs mature tree leaves"), ENERGY_DISPLAY("Attached FE display");
+    CHECK_TREE("Needs mature tree leaves"), ENERGY_DISPLAY("Attached FE display"),
+    NEED_CIRCUITS("Missing analysed circuits");
     public final String label;
     MachineStatus(String label){this.label=label;}
     public static MachineStatus decode(int value){return value>=0&&value<values().length?values()[value]:READY;}

@@ -123,6 +123,7 @@ public final class NativePortSmoke {
         Rc1Assertions.run(level,pos.offset(12,0,12),NativePortSmoke::check);
         LootCommandAssertions.run(level,pos.offset(12,0,12),NativePortSmoke::check);
         HookAssertions.run(level,pos.offset(14,0,12),NativePortSmoke::check);
+        FabricationAssertions.run(level,pos.offset(10,0,14),NativePortSmoke::check);
         machine.inventory.setStackInSlot(0,ItemStack.EMPTY);
         machine.inventory.setStackInSlot(2,ItemStack.EMPTY);
         var resource=ItemResource.of(new ItemStack(Items.DIAMOND));

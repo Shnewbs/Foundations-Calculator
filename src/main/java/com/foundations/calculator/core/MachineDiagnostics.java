@@ -86,6 +86,11 @@ public final class MachineDiagnostics {
             return lanes(level,m.inventory,energy,m.owner(),m.kind());
         }
         if(kind.equals("docking_station")&&m.inventory.getStackInSlot(20).isEmpty())return state(NEED_CALCULATOR);
+        if(kind.equals(FabricationProgram.KIND)&&!FabricationProgram.selection(m).isEmpty()){
+            var choice=FabricationProgram.selected(m);if(choice.isEmpty())return state(NO_RECIPE);
+            if(!FabricationProgram.ready(m,choice.get().value()))return state(NEED_CIRCUITS);
+            return power(FabricationProgram.repeating(m)||FabricationProgram.queued(m)>0?RUNNING:READY,cost(choice.get(),m),energy);
+        }
         var input=ProcessTransactions.input(m.inventory,m.inputCount());if(input.isEmpty())return state(NEED_INPUT);
         if(kind.equals("atomic_multiplier")){
             if(java.util.stream.IntStream.range(0,8).anyMatch(i->m.inventory.getStackInSlot(i).isEmpty()))return state(NEED_INPUT);

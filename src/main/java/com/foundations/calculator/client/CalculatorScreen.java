@@ -1,5 +1,6 @@
 package com.foundations.calculator.client;
 
+import com.foundations.calculator.content.FabricationProgram;
 import com.foundations.calculator.menu.CalculatorMenu;
 import com.foundations.calculator.core.*;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -23,6 +24,10 @@ public final class CalculatorScreen extends AbstractContainerScreen<CalculatorMe
             controls.put(27,power);addRenderableWidget(power);
         }
         button(26,"R: A",185,99,35);
+        if(menu.kind.equals(FabricationProgram.KIND)){
+            button(FabricationProgram.PREVIOUS,"<",120,19,11,12);button(FabricationProgram.AUTOMATIC,"Automatic",132,19,76,12);button(FabricationProgram.NEXT,">",209,19,11,12);
+            button(FabricationProgram.MAKE,"Make",54,32,46,11);button(FabricationProgram.TOGGLE_REPEAT,"Repeat",101,32,54,11);updateFabrication();
+        }
         if(menu.kind.endsWith("greenhouse")){
             button(10,"Pause / Resume",12,126,84);
             if(!menu.kind.equals("flawless_greenhouse")){button(11,"Build",100,126,52);button(12,"Demolish",156,126,64);}
@@ -35,12 +40,38 @@ public final class CalculatorScreen extends AbstractContainerScreen<CalculatorMe
         }
     }
     private void updateSides(){for(int i=20;i<26;i++)if(controls.containsKey(i))controls.get(i).setVisible(sidesOpen);if(controls.containsKey(100))controls.get(100).setMessage(Component.literal(sidesOpen?"Back":"Sides"));}
+    private void updateFabrication(){
+        var machine=menu.machine;var choice=FabricationProgram.selected(machine);boolean chosen=choice.isPresent();
+        String name=chosen?choice.get().value().outputs().getFirst().stack().getHoverName().getString():FabricationProgram.selection(machine).isEmpty()?"Automatic":"Unavailable";
+        controls.get(FabricationProgram.AUTOMATIC).setMessage(Component.literal(font.width(name)<=70?name:font.plainSubstrByWidth(name,64)+"…"));
+        int queued=FabricationProgram.queued(machine);boolean repeat=FabricationProgram.repeating(machine);
+        controls.get(FabricationProgram.MAKE).setMessage(Component.literal(queued>0?"Make "+queued:"Make"));controls.get(FabricationProgram.MAKE).active=chosen&&!repeat;
+        controls.get(FabricationProgram.TOGGLE_REPEAT).setMessage(Component.literal(repeat?"Repeat ✔":"Repeat"));controls.get(FabricationProgram.TOGGLE_REPEAT).active=chosen;
+    }
+    private void fabricationTooltip(GuiGraphicsExtractor g,int x,int y){
+        String text="";
+        if(controls.get(FabricationProgram.AUTOMATIC).isMouseOver(x,y)){
+            var choice=FabricationProgram.selected(menu.machine);
+            if(choice.isEmpty())text="Automatic: builds whatever the circuits in these slots match first. Use the arrows to choose an output instead.";
+            else{
+                var need=new StringBuilder(choice.get().value().outputs().getFirst().stack().getHoverName().getString()).append(" needs:");
+                for(var i:choice.get().value().inputs())if(i.ingredient().items().findFirst().isPresent())need.append("\n").append(i.count()).append("× ").append(new net.minecraft.world.item.ItemStack(i.ingredient().items().findFirst().orElseThrow()).getHoverName().getString()).append(i.circuitState()==2?" (stable)":i.circuitState()==1?" (analysed)":"");
+                text=need.append("\nClick for automatic.").toString();
+            }
+        }else if(controls.get(FabricationProgram.MAKE).isMouseOver(x,y))text="Build one, using these slots and every Storage Chamber connected to this machine.";
+        else if(controls.get(FabricationProgram.TOGGLE_REPEAT).isMouseOver(x,y))text="Keep building while circuits, power and output space last.";
+        if(text.isEmpty())return;
+        var lines=new java.util.ArrayList<net.minecraft.util.FormattedCharSequence>();for(String line:text.split("\n"))lines.addAll(font.split(Component.literal(line),210));
+        g.setTooltipForNextFrame(font,lines,x,y);
+    }
+    private void button(int id,String label,int x,int y,int w,int h){Button b=Button.builder(Component.literal(label),v->minecraft.gameMode.handleInventoryButtonClick(menu.containerId,id)).bounds(leftPos+x,topPos+y,w,h).build();controls.put(id,b);addRenderableWidget(b);}
     private void button(int id,String label,int x,int y,int w){Button b=Button.builder(Component.literal(label),v->minecraft.gameMode.handleInventoryButtonClick(menu.containerId,id)).bounds(leftPos+x,topPos+y,w,id==0?20:16).build();controls.put(id,b);addRenderableWidget(b);}
     protected void containerTick(){super.containerTick();
         if(menu.kind.equals("weather_controller")){controls.get(10).setMessage(Component.literal(new String[]{"Time","Rain","Thunder"}[Math.floorMod(menu.state(13),3)]));controls.get(11).setMessage(Component.literal(menu.state(13)==0?(menu.state(14)==0?"Day":"Night"):(menu.state(14)==0?"Off":"On")));}
         if(menu.kind.equals("magnetic_flux")){controls.get(10).setMessage(Component.literal(menu.state(16)==0?"Blacklist":"Whitelist"));controls.get(11).setMessage(Component.literal(menu.state(17)==0?"Components":"Item / tags"));}
         if(controls.containsKey(26))controls.get(26).setMessage(Component.literal(new String[]{"R: A","R: +","R: −","R: ×"}[Math.floorMod(menu.state(27),4)]));
         for(int side=0;side<6;side++)if(controls.containsKey(20+side))controls.get(20+side).setMessage(Component.literal(new String[]{"D","U","N","S","W","E"}[side]+new String[]{"A","←","→","×"}[Math.floorMod(menu.state(18+side),4)]));
+        if(controls.containsKey(FabricationProgram.MAKE))updateFabrication();
         if(menu.kind.endsWith("greenhouse"))controls.get(10).setMessage(Component.literal(menu.state(15)==0?"Pause":"Resume"));
     }
     @Override public void extractBackground(GuiGraphicsExtractor g){
@@ -80,7 +111,7 @@ public final class CalculatorScreen extends AbstractContainerScreen<CalculatorMe
         if(menu.status()==MachineStatus.RUNNING&&menu.progress()>0)return "Processing · "+(int)(Math.clamp(menu.progress(),0,1)*100)+"%";
         return menu.status().label;
     }
-    private int statusColor(){return switch(menu.status()){case NEED_POWER,NO_RECIPE,OUTPUT_BLOCKED,INCOMPLETE,NEED_FUEL,NEED_INPUT,NEED_FEED,NEED_REDSTONE->0xffffc66b;default->ClientConfig.color(ClientConfig.MUTED,0xa9bbc8);};}
+    private int statusColor(){return switch(menu.status()){case NEED_POWER,NO_RECIPE,OUTPUT_BLOCKED,INCOMPLETE,NEED_FUEL,NEED_INPUT,NEED_CIRCUITS,NEED_FEED,NEED_REDSTONE->0xffffc66b;default->ClientConfig.color(ClientConfig.MUTED,0xa9bbc8);};}
     @Override protected void extractLabels(GuiGraphicsExtractor g){
         g.text(font,title,titleLabelX,titleLabelY,ClientConfig.color(ClientConfig.TEXT,0xedf4f8),false);
         if(menu.kind.endsWith("greenhouse")){
@@ -95,6 +126,7 @@ public final class CalculatorScreen extends AbstractContainerScreen<CalculatorMe
             String detail=menu.status().label+(menu.requiredEnergy()>0?String.format(" — requires %,d FE",menu.requiredEnergy()):"");
             if(!isOverControl(x,y))g.setTooltipForNextFrame(font,font.split(Component.literal(detail),210),x,y);
         }
+        if(controls.containsKey(FabricationProgram.MAKE))fabricationTooltip(g,x,y);
         if(controls.containsKey(27)&&controls.get(27).isMouseOver(x,y))g.setTooltipForNextFrame(font,font.split(Component.literal("Server power report in chat: sides, limits and blocked transfers. Closes this screen."),210),x,y);
         if(controls.containsKey(26)&&controls.get(26).isMouseOver(x,y))g.setTooltipForNextFrame(font,Component.literal(new String[]{"Redstone: always active","Redstone: signal required","Redstone: signal disables","Redstone: paused"}[Math.floorMod(menu.state(27),4)]),x,y);
         if(sidesOpen&&x>=leftPos+12&&x<leftPos+186&&y>=topPos+126&&y<topPos+142)g.setTooltipForNextFrame(font,font.split(Component.literal("A: automatic machine role; ←: input; →: output; ×: disabled"),210),x,y);

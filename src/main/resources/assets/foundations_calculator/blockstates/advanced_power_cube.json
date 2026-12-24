@@ -1,20 +1,484 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "foundations_calculator:block/advanced_power_cube",
-      "y": 0
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "output_north": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_north",
+        "y": 0
+      }
     },
-    "facing=east": {
-      "model": "foundations_calculator:block/advanced_power_cube",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "output_north": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_north_output",
+        "y": 0
+      }
     },
-    "facing=south": {
-      "model": "foundations_calculator:block/advanced_power_cube",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "output_east": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_east",
+        "y": 0
+      }
     },
-    "facing=west": {
-      "model": "foundations_calculator:block/advanced_power_cube",
-      "y": 270
+    {
+      "when": {
+        "facing": "north",
+        "output_east": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_east_output",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "output_south": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_south",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "output_south": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_south_output",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "output_west": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_west",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "output_west": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_west_output",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "output_up": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_up",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "output_up": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_up_output",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "output_down": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_down",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "output_down": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_down_output",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "output_east": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "output_east": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_north_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "output_south": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "output_south": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_east_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "output_west": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "output_west": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_south_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "output_north": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "output_north": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_west_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "output_up": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "output_up": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_up_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "output_down": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "output_down": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_down_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "output_south": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "output_south": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_north_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "output_west": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "output_west": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_east_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "output_north": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "output_north": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_south_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "output_east": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "output_east": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_west_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "output_up": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "output_up": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_up_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "output_down": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "output_down": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_down_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "output_west": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "output_west": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_north_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "output_north": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "output_north": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_east_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "output_east": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "output_east": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_south_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "output_south": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "output_south": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_west_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "output_up": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "output_up": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_up_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "output_down": "false"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "output_down": "true"
+      },
+      "apply": {
+        "model": "foundations_calculator:block/sided/advanced_power_cube_down_output",
+        "y": 270
+      }
     }
-  }
+  ]
 }

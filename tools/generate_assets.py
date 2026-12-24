@@ -156,6 +156,7 @@ for p in (R/"tools/asset_overrides").rglob("*.json"):
 # R4 gameplay and English labels layer over the pinned legacy import.
 import runpy
 runpy.run_path(str(R/'tools/generate_extensions.py'),run_name='__main__')
+runpy.run_path(str(R/'tools/generate_sided_models.py'),run_name='__main__')
 
 # R5: legacy block meshes do not inherit modern item display transforms.
 import runpy

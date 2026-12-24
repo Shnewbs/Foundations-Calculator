@@ -22,7 +22,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 public final class PortedFeatureAssertions {
     public static void run(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> assertions){
         var failed=new ArrayList<String>();BiConsumer<Boolean,String> check=(passed,message)->{if(passed)assertions.accept(true,message);else failed.add(message);};
-        wood(level,pos,check);terrain(check);leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);lantern(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);
+        wood(level,pos,check);terrain(check);leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);lantern(level,pos,check);sides(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);
         assertions.accept(failed.isEmpty(),"Ported features: "+String.join(" | ",failed));
         System.out.println("FOUNDATIONS_PORTED_FEATURES_PASSED");
     }
@@ -117,6 +117,20 @@ public final class PortedFeatureAssertions {
         clear(level,pos);state=level.getBlockState(at);
         check.accept(state.getBlock() instanceof GasLanternBlock&&!state.getValue(GasLanternBlock.WALL),"A Gas Lantern stands on its own once the wall is gone");
         player.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);clear(level,at);sweep(level,new AABB(at).inflate(3));
+    }
+    private static void sides(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        level.setBlockAndUpdate(pos,Content.block("reinforced_furnace").defaultBlockState());var m=(MachineBlockEntity)level.getBlockEntity(pos);
+        var player=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"[Sides]"));player.setPos(pos.getX()+.5,pos.getY()+1,pos.getZ()+.5);
+        Runnable tick=()->MachineBlockEntity.tick(level,pos,level.getBlockState(pos),m);
+        int east=20+Direction.EAST.get3DDataValue();m.action(player,east);m.action(player,east);tick.run();
+        var state=level.getBlockState(pos);
+        check.accept(state.getValue(SidedMachineBlock.output(Direction.EAST))&&!state.getValue(SidedMachineBlock.output(Direction.WEST))&&!state.getValue(MachineBlock.ACTIVE),"A side set to output shows on the block");
+        check.accept(state.rotate(level,pos,Rotation.CLOCKWISE_90).getValue(SidedMachineBlock.output(Direction.SOUTH)),"Shown outputs turn with the block");
+        m.action(player,east);m.energy.receiveEnergy(5000,false);m.inventory.setStackInSlot(0,new ItemStack(Items.RAW_IRON));tick.run();tick.run();
+        check.accept(level.getBlockState(pos).getValue(MachineBlock.ACTIVE)&&!level.getBlockState(pos).getValue(SidedMachineBlock.output(Direction.EAST))&&level.getBlockEntity(pos)==m,"A running furnace shows it and keeps its contents");
+        m.inventory.setStackInSlot(0,ItemStack.EMPTY);tick.run();tick.run();
+        check.accept(!level.getBlockState(pos).getValue(MachineBlock.ACTIVE),"An idle furnace stops showing it");
+        m.suppressDrops=true;clear(level,pos);
     }
     private static void plug(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
         level.setBlockAndUpdate(pos,Content.block("calculator_plug").defaultBlockState());var player=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"[Plug]"));

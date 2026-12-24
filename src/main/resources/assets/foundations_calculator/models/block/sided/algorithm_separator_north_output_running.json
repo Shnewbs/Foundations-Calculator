@@ -1,0 +1,7 @@
+{
+  "parent": "foundations_calculator:block/sided/sonarmachine_north",
+  "textures": {
+    "particle": "foundations_calculator:legacy_calculator/blocks/algorithmseperator_front_1",
+    "face": "foundations_calculator:legacy_calculator/blocks/algorithmseperatoranimate_front2"
+  }
+}

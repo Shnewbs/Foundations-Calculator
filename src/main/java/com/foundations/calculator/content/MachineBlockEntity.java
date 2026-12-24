@@ -189,11 +189,20 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         };
     }
     public static void tick(Level level,BlockPos pos,BlockState state,MachineBlockEntity m){
-        m.serverTick();
+        m.serverTick();m.showState();
         // Early returns for idle, disabled, redstone-paused or blocked-output machines must not suppress UI updates.
         if(m.workDue(CalculatorConfig.integer("performance.clientSyncInterval",10)))m.syncClientState();
     }
     public static void clientTick(Level level,BlockPos pos,BlockState state,MachineBlockEntity m){m.previousLid=m.lid;float speed=(float)ClientConfig.chestSpeed();m.lid=Math.clamp(m.lid+(m.program.getBoolean("LidOpen")?speed:-speed),0,1);}
+    private boolean sidesShown;private int shownProgress;
+    /** Progress stops at zero for one tick between cycles, so a change, not a value, means running. */
+    private void showState(){
+        if(level==null||!(getBlockState().getBlock() instanceof SidedMachineBlock))return;
+        boolean running=progress!=shownProgress;shownProgress=progress;
+        var state=getBlockState();if(sidesShown&&state.getValue(MachineBlock.ACTIVE)==running)return;
+        sidesShown=true;var shown=SidedMachineBlock.shown(state,program,running);
+        if(shown!=state)level.setBlock(worldPosition,shown,net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+    }
     private void serverTick(){
         if(level==null||level.isClientSide)return;
         if(kind().equals("reinforced_chest"))recheckOpeners();
@@ -392,7 +401,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     protected void loadAdditional(CompoundTag tag,HolderLookup.Provider lookup){
         super.loadAdditional(tag,lookup);if(outputBuffer!=null)outputBuffer.load(tag.getCompound("ExtendedOutputs"),lookup);program=tag.getCompound("Program").copy();
         chestOpeners.clear();program.remove("LidOpen");program.remove("Checked");program.remove("DynamicFormed");
-        greenhouseGeometry=null;recipeSelection.clear();clientProgram.clear();
+        sidesShown=false;greenhouseGeometry=null;recipeSelection.clear();clientProgram.clear();
         inventory.deserializeNBT(lookup,tag.getCompound("Inventory"));energy.load(tag.getLong("Energy"));
         if(bulkInventory()){bulk.load(tag.getCompound("Bulk"),lookup);if(!tag.contains("Bulk"))for(int i=0;i<SIZE;i++){ItemStack left=inventory.getStackInSlot(i);for(int n=0;n<bulk.getSlots()&&!left.isEmpty();n++)left=bulk.insertItem(n,left,false);inventory.setStackInSlot(i,left);}}
         progress=Math.max(0,tag.getInt("Progress"));burnTime=Math.max(0,tag.getInt("BurnTime"));nutrient=Math.max(0,tag.getInt("Nutrient"));activeRecipe=tag.getString("Recipe");
@@ -409,7 +418,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
             return false;
         }
         if(action==26){program.putInt("RedstoneMode",(redstoneMode()+1)%4);setChanged();return true;}
-        if(action>=20&&action<26){String key="Side"+(action-20);program.putInt(key,(program.getInt(key)+1)%4);setChanged();return true;}
+        if(action>=20&&action<26){String key="Side"+(action-20);program.putInt(key,(program.getInt(key)+1)%4);sidesShown=false;setChanged();return true;}
         switch(kind()){
             case "basic_greenhouse","advanced_greenhouse","flawless_greenhouse"->{
                 if(action==10){program.putBoolean("Paused",!program.getBoolean("Paused"));}

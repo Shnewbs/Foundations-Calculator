@@ -1,0 +1,7 @@
+{
+  "parent": "foundations_calculator:block/sided/sonarmachine_up",
+  "textures": {
+    "particle": "foundations_calculator:legacy_calculator/blocks/hungerprocessor_front2",
+    "face": "foundations_calculator:legacy_calculator/blocks/hungerprocessor_slot1"
+  }
+}

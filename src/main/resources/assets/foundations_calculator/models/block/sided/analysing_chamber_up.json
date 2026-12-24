@@ -1,0 +1,7 @@
+{
+  "parent": "foundations_calculator:block/sided/analysingchamber_up",
+  "textures": {
+    "particle": "foundations_calculator:legacy_calculator/model/analysing_chamber_front_1",
+    "face": "foundations_calculator:legacy_calculator/model/analysing_chamber_slot1"
+  }
+}

@@ -27,13 +27,16 @@
       "type": "steps",
       "rows": [
         [
-          "Use the recipe card to identify board numbers and state requirements."
+          "Place Storage Chambers touching this machine, or touching each other, and fill them with analysed circuits. Circuits in its own slots work too and are used first."
         ],
         [
-          "Analyse required boards before insertion."
+          "Choose a device with the < and > buttons. Hover its name for the exact circuits it needs."
         ],
         [
-          "Provide FE and keep the finished-device output free."
+          "Press Make to build one (press again to queue more), or Repeat to continue while circuits, power and output space last."
+        ],
+        [
+          "Click the device name to return to Automatic, which builds the first device matching this machine's own slots and never touches Storage Chambers."
         ]
       ]
     },
@@ -43,7 +46,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A board with the right number but no analysed state cannot satisfy an analysed ingredient."
+      "text": "A board with the right number but no analysed state cannot satisfy an analysed ingredient. Missing analysed circuits means no loaded, connected Storage Chamber has them; a Storage Chamber whose item automation is disabled is skipped. In Automatic, several devices share circuit 0, so choose the Calculator or Calculator Assembly explicitly."
     },
     {
       "type": "paragraph",

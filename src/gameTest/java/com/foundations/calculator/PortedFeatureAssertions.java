@@ -1,0 +1,119 @@
+package com.foundations.calculator;
+
+import com.foundations.calculator.api.FoundationsPlants;
+import com.foundations.calculator.content.*;
+import com.foundations.calculator.core.*;
+import com.foundations.calculator.menu.CalculatorMenu;
+import com.mojang.authlib.GameProfile;
+import java.util.*;
+import java.util.function.BiConsumer;
+import net.minecraft.core.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.phys.*;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+
+/** Behaviour restored from the 1.12.2 mod, driven through vanilla entry points. */
+public final class PortedFeatureAssertions {
+    public static void run(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> assertions){
+        var failed=new ArrayList<String>();BiConsumer<Boolean,String> check=(passed,message)->{if(passed)assertions.accept(true,message);else failed.add(message);};
+        leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);
+        assertions.accept(failed.isEmpty(),"Ported features: "+String.join(" | ",failed));
+        System.out.println("FOUNDATIONS_PORTED_FEATURES_PASSED");
+    }
+    private static boolean has(List<ItemStack> stacks,String id){return stacks.stream().anyMatch(s->s.is(Content.item(id)));}
+    private static void leaves(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        for(String[] tree:new String[][]{{"pear_leaves","pear","rotten_pear"},{"diamond_leaves","weakened_diamond","flawless_diamond"}}){
+            var state=Content.block(tree[0]).defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
+            for(int age=2;age<=4;age++){var drops=MachinePrograms.harvestDrops(state.setValue(HarvestLeaves.AGE,age));
+                check.accept(has(drops,tree[1])&&has(drops,tree[2])==(age>=3),tree[0]+" stage "+age+" gives its main product, and the second from stage 3");}
+            Rc1Assertions.setting("plants.leafGrowthChance",1,()->{
+                level.setBlockAndUpdate(pos,state);for(int i=0;i<12;i++)level.getBlockState(pos).randomTick(level,pos,level.getRandom());
+                check.accept(level.getBlockState(pos).is(state.getBlock())&&level.getBlockState(pos).getValue(HarvestLeaves.AGE)==3,tree[0]+" stop growing at the stage that gives both products");
+            });
+        }
+        level.setBlockAndUpdate(pos.west(),Content.block("algorithm_assimilator").defaultBlockState());var machine=(MachineBlockEntity)level.getBlockEntity(pos.west());
+        machine.program.putUUID("Owner",UUID.randomUUID());int bonus=0;
+        for(int i=0;i<200;i++){level.setBlockAndUpdate(pos,Content.block("pear_leaves").defaultBlockState().setValue(LeavesBlock.PERSISTENT,true).setValue(HarvestLeaves.AGE,2));if(has(MachinePrograms.harvestLeaves(machine,pos),"rotten_pear"))bonus++;}
+        check.accept(bonus>55&&bonus<145,"The Algorithm Assimilator gets the second product from about half its harvests, got "+bonus+"/200");
+        clear(level,pos.west());clear(level,pos);
+    }
+    private static void jump(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        var player=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"[Jump]"));var wall=pos.offset(0,0,6);
+        level.setBlockAndUpdate(wall,Blocks.STONE.defaultBlockState());
+        player.setPos(pos.getX()+.5,wall.getY()+.5-player.getEyeHeight(),pos.getZ()+.5);player.setYRot(0);player.setXRot(0);player.setYHeadRot(0);
+        check.accept(wall.equals(JumpProgram.target(level,player)),"A jump lands on the block in view, got "+JumpProgram.target(level,player));
+        level.setBlockAndUpdate(wall.above(),Blocks.STONE.defaultBlockState());
+        check.accept(wall.north().equals(JumpProgram.target(level,player)),"A covered block puts the player beside the face in view, got "+JumpProgram.target(level,player));
+        level.setBlockAndUpdate(wall.north().above(2),Blocks.STONE.defaultBlockState());
+        var battery=new ItemStack(Content.item("jump_module"));var item=(CalculatorItem)battery.getItem();
+        check.accept(!JumpProgram.use(battery,level,player),"An empty module cannot jump");
+        item.storage(battery).receiveEnergy(5000,false);int stored=item.energy(battery);
+        check.accept(JumpProgram.target(level,player)==null&&!JumpProgram.use(battery,level,player)&&item.energy(battery)==stored,"A blocked jump costs nothing");
+        clear(level,wall.north().above(2));clear(level,wall.above());
+        check.accept(JumpProgram.use(battery,level,player)&&item.energy(battery)==stored-CalculatorConfig.integer("module.jump_module.teleportCost",1000),"A jump spends its energy once");
+        check.accept(!JumpProgram.use(battery,level,player),"Jumps have a cooldown");
+        clear(level,wall);
+    }
+    private static void dispensers(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        var area=new AABB(pos).inflate(3);
+        for(String id:MaterialDispensing.ITEMS){
+            check.accept(dispense(level,pos,id)==0&&!(id.endsWith("grenade")?found(level,area,GrenadeEntity.class).isEmpty():found(level,area,ThrownMaterialEntity.class).isEmpty()),"A dispenser throws "+id);sweep(level,area);
+        }
+        boolean allowed=CalculatorConfig.GRENADES.get();
+        try{CalculatorConfig.GRENADES.set(false);
+            check.accept(dispense(level,pos,"grenade")==0&&found(level,area,GrenadeEntity.class).isEmpty()&&!found(level,area,ItemEntity.class).isEmpty(),"Dispensers drop grenades when the server disables them");
+        }finally{CalculatorConfig.GRENADES.set(allowed);}
+        sweep(level,area);clear(level,pos);
+    }
+    private static int dispense(ServerLevel level,BlockPos pos,String id){
+        level.setBlockAndUpdate(pos,Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING,Direction.UP));
+        var dispenser=(DispenserBlockEntity)level.getBlockEntity(pos);dispenser.setItem(0,new ItemStack(Content.item(id)));
+        level.getBlockState(pos).tick(level,pos,level.getRandom());return dispenser.getItem(0).getCount();
+    }
+    private static <T extends Entity> List<T> found(ServerLevel level,AABB area,Class<T> type){return level.getEntitiesOfClass(type,area);}
+    private static void sweep(ServerLevel level,AABB area){for(Entity e:found(level,area,Entity.class))if(e instanceof GrenadeEntity||e instanceof ThrownMaterialEntity||e instanceof ItemEntity)e.discard();}
+    private static void shapes(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        Map.of("calculator_plug",9,"rain_sensor",6,"calculator_locator",12,"crank_handle",10,"algorithm_assimilator",14,"power_cube",16).forEach((id,height)->
+            check.accept(Math.abs(Content.block(id).defaultBlockState().getShape(level,pos).max(Direction.Axis.Y)*16-height)<.01,id+" outline is "+height+"/16 tall"));
+        level.setBlockAndUpdate(pos,Content.block("power_cube").defaultBlockState());var at=pos.east();
+        level.setBlockAndUpdate(at,Content.block("calculator_screen_block").defaultBlockState().setValue(MachineBlock.FACING,Direction.EAST));
+        var state=level.getBlockState(at);
+        check.accept(state.getCollisionShape(level,at).isEmpty()&&state.getShape(level,at).max(Direction.Axis.X)<.2,"A Calculator Screen is thin and has no collision");
+        check.accept(has(Block.getDrops(state,level,at,level.getBlockEntity(at),null,ItemStack.EMPTY),"calculator_screen"),"A Calculator Screen drops the item that places it");
+        clear(level,pos);check.accept(level.isEmptyBlock(at),"A Calculator Screen falls off with its wall");
+        sweep(level,new AABB(at).inflate(3));
+    }
+    private static void plug(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        level.setBlockAndUpdate(pos,Content.block("calculator_plug").defaultBlockState());var player=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"[Plug]"));
+        player.setPos(pos.getX()+.5,pos.getY()+1,pos.getZ()+.5);
+        var held=new ItemStack(Content.item("circuit_board_0"),2);player.setItemInHand(InteractionHand.MAIN_HAND,held);var hit=new BlockHitResult(Vec3.atCenterOf(pos),Direction.UP,pos,false);
+        for(int i=0;i<2;i++)level.getBlockState(pos).useItemOn(held,level,player,InteractionHand.MAIN_HAND,hit);
+        var machine=(MachineBlockEntity)level.getBlockEntity(pos);
+        check.accept(machine.inventory.getStackInSlot(0).getCount()==1&&held.getCount()==1,"Using a circuit on a Calculator Plug inserts exactly one");
+        player.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);machine.suppressDrops=true;clear(level,pos);
+    }
+    private static void extractor(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        level.setBlockAndUpdate(pos,Content.block("starch_extractor").defaultBlockState());var player=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"[Fill]"));player.setPos(pos.getX()+.5,pos.getY()+1,pos.getZ()+.5);
+        var menu=CalculatorMenu.forMachine(1,player.getInventory(),(MachineBlockEntity)level.getBlockEntity(pos));
+        check.accept(Arrays.equals(RecipeTransfer.range(menu,"starch_extractor"),new int[]{1,1}),"Recipe fill leaves an extractor's fuel slot alone");
+        clear(level,pos);
+    }
+    private static void plants(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        level.setBlockAndUpdate(pos.below(),Blocks.FARMLAND.defaultBlockState());
+        level.setBlockAndUpdate(pos,Blocks.TORCHFLOWER.defaultBlockState());
+        check.accept(FoundationsPlants.canHarvest(level,pos)&&FoundationsPlants.harvest(level,pos).stream().anyMatch(s->s.is(Items.TORCHFLOWER))&&level.isEmptyBlock(pos),"Greenhouses harvest grown torchflowers");
+        var pitcher=Blocks.PITCHER_CROP.defaultBlockState().setValue(PitcherCropBlock.AGE,4);level.setBlock(pos,pitcher,2);level.setBlock(pos.above(),pitcher.setValue(PitcherCropBlock.HALF,net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER),2);
+        check.accept(FoundationsPlants.canHarvest(level,pos)&&!FoundationsPlants.canHarvest(level,pos.above())&&FoundationsPlants.harvest(level,pos).stream().anyMatch(s->s.is(Items.PITCHER_PLANT))&&level.isEmptyBlock(pos)&&level.isEmptyBlock(pos.above()),"Greenhouses harvest both halves of a pitcher plant");
+        level.setBlockAndUpdate(pos.below(),Blocks.DIRT.defaultBlockState());level.setBlockAndUpdate(pos,Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE,3));
+        check.accept(FoundationsPlants.harvest(level,pos).stream().anyMatch(s->s.is(Items.SWEET_BERRIES))&&level.getBlockState(pos).is(Blocks.SWEET_BERRY_BUSH)&&!FoundationsPlants.canHarvest(level,pos),"Greenhouses pick berry bushes without removing them");
+        clear(level,pos);clear(level,pos.below());
+    }
+    private static void clear(ServerLevel level,BlockPos pos){level.setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState());}
+    private PortedFeatureAssertions(){}
+}

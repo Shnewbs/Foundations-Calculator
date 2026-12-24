@@ -12,7 +12,8 @@ public final class RecipeTransfer {
         if(menu.kind.equals("dynamic_module")||menu.kind.equals("dynamic_calculator"))return switch(family){case "calculator"->new int[]{0,2};case "scientific"->new int[]{2,2};case "atomic"->new int[]{4,3};default->null;};
         if(menu.kind.equals("analysing_chamber")&&family.startsWith("analysis_"))return new int[]{0,1};
         String current=menu.machine==null?MachineDiagnostics.family(menu.kind):menu.kind.equals("research_chamber")?"research":MachineDiagnostics.family(menu.machine);
-        return current.equals(family)?new int[]{0,menu.inputs}:null;
+        if(!current.equals(family))return null;
+        return family.endsWith("_extractor")?new int[]{1,1}:new int[]{0,menu.inputs}; // extractor slot 0 is fuel
     }
     public static List<ItemStack> plan(CalculatorMenu menu,ProcessRecipe recipe,Player player,int amount){
         int[] range=range(menu,recipe.machine());if(range==null||!menu.stillValid(player))return null;

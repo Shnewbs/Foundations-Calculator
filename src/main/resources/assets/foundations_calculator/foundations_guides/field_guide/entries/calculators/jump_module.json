@@ -17,7 +17,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Applies an upward movement impulse using FE."
+      "text": "Teleports you onto the block you are looking at."
     },
     {
       "type": "heading",
@@ -25,7 +25,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Charge the module or carrying calculator, then use it. Velocity and cooldown are server settings. An empty battery cannot perform the jump."
+      "text": "Charge the module or carrying calculator, look at a block and use it. The landing spot needs two empty blocks above it; otherwise the space beside the face you are looking at is tried. Only loaded chunks can be reached. Range, FE cost and cooldown are server settings."
     },
     {
       "type": "link",

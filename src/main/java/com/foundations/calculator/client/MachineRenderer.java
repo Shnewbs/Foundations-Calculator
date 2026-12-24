@@ -42,7 +42,7 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
             case "crank_handle"->{long tick=m.getLevel()==null?0:m.getLevel().getGameTime();if(ClientConfig.flag(ClientConfig.ANIMATIONS)&&m.lastCrankTick!=Long.MIN_VALUE&&tick-m.lastCrankTick<18)pose.mulPose(Axis.YP.rotationDegrees((float)((tick-m.lastCrankTick+partial)*20)));mesh(kind,"crank",pose,buffers,light,overlay);}
             case "magnetic_flux"->{pose.mulPose(Axis.YP.rotationDegrees((float)(clock*2)));mesh(kind,"magnetic_flux",pose,buffers,light,overlay);}
             case "weather_station"->{
-                if(m.program.contains("Mast")){var target=net.minecraft.core.BlockPos.of(m.program.getLong("Mast"));pose.mulPose(Axis.YP.rotation((float)Math.atan2(target.getZ()-m.getBlockPos().getZ(),target.getX()-m.getBlockPos().getX())));}
+                if(m.program.contains("Mast")){var target=net.minecraft.core.BlockPos.of(m.program.getLong("Mast"));pose.mulPose(Axis.YP.rotationDegrees((float)Math.toDegrees(Math.atan2(target.getZ()-m.getBlockPos().getZ(),target.getX()-m.getBlockPos().getX()))-90-m.getBlockState().getValue(MachineBlock.FACING).toYRot()));}
                 mesh(kind,"weatherstation_base",pose,buffers,light,overlay);pose.translate(0,-.9,-.84);pose.mulPose(Axis.XP.rotationDegrees(45));mesh("dish","weatherstation_dish",pose,buffers,light,overlay);
             }
             case "fabrication_chamber"->{pose.translate(.5,.375,.75);if(ClientConfig.flag(ClientConfig.ANIMATIONS)&&m.progress>0)pose.mulPose(Axis.YP.rotationDegrees((float)(Math.sin(clock*.1)*35)));mesh("arm","fabrication_arm_techne",pose,buffers,light,overlay);pose.translate(-1,0,0);mesh("arm","fabrication_arm_techne",pose,buffers,light,overlay);}

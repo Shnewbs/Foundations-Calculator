@@ -29,6 +29,25 @@ public class MachineBlock extends BaseEntityBlock {
     protected boolean isSignalSource(BlockState state){return true;}
     protected int getSignal(BlockState state,BlockGetter level,BlockPos pos,net.minecraft.core.Direction side){return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this).getPath().equals("rain_sensor")&&state.getValue(ACTIVE)?15:0;}
     protected int getDirectSignal(BlockState state,BlockGetter level,BlockPos pos,net.minecraft.core.Direction side){return getSignal(state,level,pos,side);}
+    /** Outline and collision follow the visible model of machines that do not fill their block. */
+    @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,net.minecraft.world.phys.shapes.CollisionContext c){
+        return switch(kind()){
+            case "rain_sensor","weather_controller","magnetic_flux"->box(0,0,0,16,6,16);
+            case "calculator_plug"->box(0,0,0,16,9,16);
+            case "calculator_locator"->box(0,0,0,16,12,16);
+            case "stone_assimilator","algorithm_assimilator"->box(0,0,0,16,14,16);
+            case "crank_handle"->box(3,0,3,13,10,13);
+            case "gas_lantern_off"->box(5,0,5,11,12,11);
+            case "transmitter"->box(4.8,0,4.8,11.2,16,11.2);
+            case "calculator_screen_block"->switch(s.getValue(FACING)){
+                case SOUTH->box(1,3,0,15,13,2);case EAST->box(0,3,1,2,13,15);case WEST->box(14,3,1,16,13,15);default->box(1,3,14,15,13,16);};
+            default->super.getShape(s,l,p,c);
+        };
+    }
+    @Override protected net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,net.minecraft.world.phys.shapes.CollisionContext c){return kind().equals("calculator_screen_block")?net.minecraft.world.phys.shapes.Shapes.empty():super.getCollisionShape(s,l,p,c);}
+    @Override protected BlockState updateShape(BlockState s,net.minecraft.core.Direction d,BlockState n,LevelAccessor l,BlockPos p,BlockPos np){
+        return kind().equals("calculator_screen_block")&&d==s.getValue(FACING).getOpposite()&&n.isAir()?Blocks.AIR.defaultBlockState():super.updateShape(s,d,n,l,p,np);
+    }
     public String kind(){return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this).getPath();}
     public int height(){return kind().equals("conductor_mast")?4:kind().equals("scarecrow")?3:1;}
     public void setPlacedBy(Level l,BlockPos p,BlockState s,net.minecraft.world.entity.LivingEntity placer,net.minecraft.world.item.ItemStack stack){super.setPlacedBy(l,p,s,placer,stack);if(!l.isClientSide&&placer instanceof Player player&&l.getBlockEntity(p) instanceof MachineBlockEntity machine){machine.program.putUUID("Owner",player.getUUID());machine.setChanged();}if(!l.isClientSide)for(int i=1;i<height();i++)l.setBlockAndUpdate(p.above(i),Content.EXTENSION.get().defaultBlockState().setValue(MachineExtensionBlock.HEIGHT,i));}
@@ -40,6 +59,11 @@ public class MachineBlock extends BaseEntityBlock {
     }
     protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack,BlockState state,Level level,BlockPos pos,Player player,net.minecraft.world.InteractionHand hand,BlockHitResult hit){
         if(stack.is(Content.item("wrench"))){var result=WrenchActions.use(new net.minecraft.world.item.context.UseOnContext(player,hand,hit));return result==InteractionResult.FAIL?net.minecraft.world.ItemInteractionResult.FAIL:net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);}
+        if(kind().equals("calculator_plug")&&level.getBlockEntity(pos) instanceof MachineBlockEntity plug&&CalculatorConfig.machineEnabled(plug.kind())
+            &&plug.inventory.getStackInSlot(0).isEmpty()&&plug.inventory.isItemValid(0,stack)&&level.mayInteract(player,pos)&&player.mayUseItemAt(pos,hit.getDirection(),stack)){
+            if(!level.isClientSide()){plug.inventory.setStackInSlot(0,stack.copyWithCount(1));if(!player.isCreative())stack.shrink(1);plug.setChanged();}
+            return net.minecraft.world.ItemInteractionResult.SUCCESS;
+        }
         return super.useItemOn(stack,state,level,pos,player,hand,hit);
     }
     protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit){

@@ -11,5 +11,9 @@ public final class FabricationGameTests {
     public static void fabricationSelectsOutputsAndUsesConnectedStorage(GameTestHelper h){
         FabricationAssertions.run(h.getLevel(),h.absolutePos(new BlockPos(2,4,2)),(passed,message)->h.assertTrue(passed,message));h.succeed();
     }
+    @GameTest(template="large",timeoutTicks=100,batch="ported")
+    public static void originalInteractionsAreRestored(GameTestHelper h){
+        PortedFeatureAssertions.run(h.getLevel(),h.absolutePos(new BlockPos(8,5,4)),(passed,message)->h.assertTrue(passed,message));h.succeed();
+    }
     private FabricationGameTests(){}
 }

@@ -191,15 +191,17 @@ public final class MachinePrograms {
         boolean pear=state.is(Content.block("pear_leaves"));if(!pear&&!state.is(Content.block("diamond_leaves")))return List.of();
         if(!MachineWorldActions.replace(machine,pos,state,state.setValue(HarvestLeaves.AGE,CalculatorConfig.integer("plants.leafHarvestResetAge",0)),
             ItemStack.EMPTY,MachineWorldActions.Action.LEAF_HARVEST))return List.of();
-        return harvestDrops(state);
+        return harvestDrops(state,server.getRandom().nextBoolean());
     }
     /** Shared legacy leaf yields; callers commit a permitted world change before granting these drops. */
-    public static List<ItemStack> harvestDrops(BlockState state){
+    public static List<ItemStack> harvestDrops(BlockState state){return harvestDrops(state,false);}
+    /** bonus grants the second product early; the original Algorithm Assimilator rolls it on half of its harvests. */
+    public static List<ItemStack> harvestDrops(BlockState state,boolean bonus){
         if(!(state.getBlock() instanceof HarvestLeaves)||state.getValue(HarvestLeaves.AGE)<CalculatorConfig.integer("plants.leafMatureAge",2))return List.of();
         boolean pear=state.is(Content.block("pear_leaves"));if(!pear&&!state.is(Content.block("diamond_leaves")))return List.of();
         int age=state.getValue(HarvestLeaves.AGE);List<ItemStack> drops=new ArrayList<>();
-        if(age<4)drops.add(new ItemStack(Content.item(pear?"pear":"weakened_diamond")));
-        if(age>=3)drops.add(new ItemStack(Content.item(pear?"rotten_pear":"flawless_diamond")));
+        drops.add(new ItemStack(Content.item(pear?"pear":"weakened_diamond")));
+        if(bonus||age>=3)drops.add(new ItemStack(Content.item(pear?"rotten_pear":"flawless_diamond")));
         return drops;
     }
     /** Raw addon helper; machine and player tools use their permission-checked paths. */

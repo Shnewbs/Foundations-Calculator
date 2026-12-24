@@ -13,6 +13,7 @@ public final class FoundationsCalculator {
     public static final String ID = "foundations_calculator";
     public FoundationsCalculator(IEventBus bus, ModContainer container) {
         Content.register(bus);
+        bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(com.foundations.calculator.content.MaterialDispensing::register));
         bus.addListener(CalculatorConfig::configLoaded);
         bus.addListener(CalculatorConfig::configReloaded);
         bus.addListener(CalculatorConfig::configUnloaded);

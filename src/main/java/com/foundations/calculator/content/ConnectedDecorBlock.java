@@ -20,5 +20,5 @@ public class ConnectedDecorBlock extends HalfTransparentBlock {
     public BlockState getStateForPlacement(BlockPlaceContext c){
         BlockState s=defaultBlockState();for(var e:SIDES.entrySet())s=s.setValue(e.getValue(),c.getLevel().getBlockState(c.getClickedPos().relative(e.getKey())).is(this));return s;
     }
-    protected BlockState updateShape(BlockState s,Direction d,BlockState neighbor,LevelAccessor level,BlockPos p,BlockPos np){return s.setValue(SIDES.get(d),neighbor.is(this));}
+    @Override protected BlockState updateShape(BlockState s,LevelReader level,ScheduledTickAccess ticks,BlockPos p,Direction d,BlockPos np,BlockState neighbor,net.minecraft.util.RandomSource random){return s.setValue(SIDES.get(d),neighbor.is(this));}
 }

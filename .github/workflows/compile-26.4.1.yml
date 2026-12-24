@@ -1,17 +1,17 @@
-name: Compile Calculator 26.3 port
+name: Compile Calculator 26.4.1 port
 on:
   push:
-    branches: ['port/26.3']
+    branches: ['port/26.4.1']
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: calculator-26.3-compile
+  group: calculator-26.4.1-compile
   cancel-in-progress: true
 jobs:
   compile:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: calculator-26.3-compile-evidence
+          name: calculator-26.4.1-compile-evidence
           path: |
             port-compile.log
             port-api.log

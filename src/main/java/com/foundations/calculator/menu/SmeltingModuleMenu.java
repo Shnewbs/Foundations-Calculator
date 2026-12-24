@@ -23,11 +23,11 @@ public final class SmeltingModuleMenu extends AbstractContainerMenu {
         super(Content.SMELTING_MENU.get(),id);this.inventory=inv;this.hand=hand;carrier=inv.player.getItemInHand(hand);heldSlot=hand==InteractionHand.MAIN_HAND?inv.getSelectedSlot():40;
         selectedSlot=CircuitData.tag(carrier).getIntOr("SelectedModule",0);module=Content.path(carrier).equals("smelting_module")?carrier:ModuleWorkstation.selected(carrier);
         contents=new SimpleContainer(SmeltingModule.contents(module).toArray(ItemStack[]::new)){@Override public void setChanged(){super.setChanged();if(refreshing||inv.player.level().isClientSide())return;var list=net.minecraft.core.NonNullList.withSize(3,ItemStack.EMPTY);for(int i=0;i<3;i++)list.set(i,getItem(i));module.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(list));save();}};
-        addSlot(new Slot(contents,0,30,36){public boolean mayPlace(ItemStack s){return s!=carrier&&s.getItem().canFitInsideContainerItems();}});
-        addSlot(new Slot(contents,1,84,55){public boolean mayPlace(ItemStack s){return false;}});
-        addSlot(new Slot(contents,2,138,36){public boolean mayPlace(ItemStack s){return false;}});
-        for(int r=0;r<3;r++)for(int c=0;c<9;c++)addSlot(new Slot(inv,c+r*9+9,8+c*18,96+r*18));
-        for(int c=0;c<9;c++)addSlot(new Slot(inv,c,8+c*18,154));HeldItemLock.install(this,inv,heldSlot);
+        addSlot(new Slot(contents,0,30,36,Slot.Section.INPUT){public boolean mayPlace(ItemStack s){return s!=carrier&&s.getItem().canFitInsideContainerItems();}});
+        addSlot(new Slot(contents,1,84,55,Slot.Section.CONTAINER){public boolean mayPlace(ItemStack s){return false;}});
+        addSlot(new Slot(contents,2,138,36,Slot.Section.RESULT){public boolean mayPlace(ItemStack s){return false;}});
+        for(int r=0;r<3;r++)for(int c=0;c<9;c++)addSlot(new Slot(inv,c+r*9+9,8+c*18,96+r*18,Slot.Section.INVENTORY));
+        for(int c=0;c<9;c++)addSlot(new Slot(inv,c,8+c*18,154,Slot.Section.HOTBAR));HeldItemLock.install(this,inv,heldSlot);
         data=inv.player.level().isClientSide()?new SimpleContainerData(10):new ContainerData(){
             public int get(int i){
                 long energy=carrier.getItem() instanceof CalculatorItem item?item.energyLong(carrier):0;

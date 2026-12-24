@@ -51,7 +51,7 @@ public final class CalculatorMenu extends AbstractContainerMenu {
             else if(i<20){x=160+(i-14)%3*18;y=45+(i-14)/3*18;}
             else if(i==20){x=16;y=99;}
             else{x=88+(i-21)*18;y=99;}
-            addSlot(new InventorySlot(scrollableOutputs()&&i>=14&&i<20?outputView:handler,scrollableOutputs()&&i>=14&&i<20?i-14:i,x,y){
+            addSlot(new InventorySlot(scrollableOutputs()&&i>=14&&i<20?outputView:handler,scrollableOutputs()&&i>=14&&i<20?i-14:i,x,y,section(i)){
                 public boolean isActive(){if(scrollableOutputs()&&slot>=14&&slot<20)return outputRow()*3+slot-14<outputSlots();return kind.equals("module_workstation")?slot<16||slot==20:slot<14?slot<inputs:slot<20?(machine==null||machine.hasOutputs()):slot==20?machine!=null&&machine.hasBatterySlot():machine!=null&&machine.supportsUpgrades();}
                 public void setChanged(){super.setChanged();diagnosticTick=Long.MIN_VALUE;if(machine!=null){machine.setChanged();if(kind.equals("module_workstation"))ModuleWorkstation.changed(machine,slot);}}
                 public boolean mayPickup(Player player){return isActive()&&super.mayPickup(player);}
@@ -60,8 +60,8 @@ public final class CalculatorMenu extends AbstractContainerMenu {
                 }
             });
         }
-        for(int r=0;r<3;r++)for(int col=0;col<9;col++)addSlot(new Slot(inv,col+r*9+9,35+col*18,157+r*18));
-        for(int col=0;col<9;col++)addSlot(new Slot(inv,col,35+col*18,215));
+        for(int r=0;r<3;r++)for(int col=0;col<9;col++)addSlot(new Slot(inv,col+r*9+9,35+col*18,157+r*18,Slot.Section.INVENTORY));
+        for(int col=0;col<9;col++)addSlot(new Slot(inv,col,35+col*18,215,Slot.Section.HOTBAR));
         if(machine==null)HeldItemLock.install(this,inv,heldSlot);
         if(inv.player.level().isClientSide())data=new SimpleContainerData(42);
         else data=new ContainerData(){
@@ -88,6 +88,8 @@ public final class CalculatorMenu extends AbstractContainerMenu {
         };
         addDataSlots(data);
     }
+    /** Groups slots for keyboard navigation and narration only; insertion rules stay in the slots themselves. */
+    private Slot.Section section(int slot){return kind.equals("module_workstation")&&slot<16?Slot.Section.CONTAINER:slot<14?Slot.Section.INPUT:slot<20?Slot.Section.RESULT:slot==20?Slot.Section.FUEL:Slot.Section.EQUIPMENT;}
     private long storedEnergy(){return machine!=null&&kind.equals("calculator_screen_block")?machine.program.getLongOr("ScreenEnergy",0L):machine==null&&held.getItem() instanceof CalculatorItem c?c.energyLong(held):machine==null?0:machine.energy.stored();}
     private long storedCapacity(){return machine!=null&&kind.equals("calculator_screen_block")?machine.program.getLongOr("ScreenCapacity",0L):machine==null&&held.getItem() instanceof CalculatorItem c?c.maxEnergyLong(held):machine==null?0:machine.energy.capacity();}
     public boolean scrollableOutputs(){return machine!=null&&machine.outputBuffer!=null;}

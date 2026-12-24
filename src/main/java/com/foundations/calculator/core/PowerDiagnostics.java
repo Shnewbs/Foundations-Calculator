@@ -146,7 +146,7 @@ public final class PowerDiagnostics {
             BlockHitResult hit=player.level().clip(new ClipContext(start,end,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,player));
             if(hit.getType()!=HitResult.Type.BLOCK) { source.sendFailure(Component.literal("Look at a nearby Calculator machine.")); return 0; }
             return inspect(source,hit.getBlockPos());
-        }).then(Commands.argument("pos",BlockPosArgument.blockPos()).requires(s->s.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+        }).then(Commands.argument("pos",BlockPosArgument.blockPos()).requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes(ctx->inspect(ctx.getSource(),BlockPosArgument.getBlockPos(ctx,"pos")))));
         power.then(Commands.literal("item").executes(ctx->{
             var source=ctx.getSource();var player=source.getPlayerOrException();if(!allowed(source))return 0;

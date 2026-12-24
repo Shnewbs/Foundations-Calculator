@@ -1,4 +1,4 @@
-name: Compile experimental 26.3 port
+name: Compile experimental 26.4.1 port
 on:
   workflow_dispatch:
 permissions:
@@ -15,13 +15,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Test transactional long-energy boundary
         run: bash gradlew testPortEnergy --console=plain
-      - name: Compile against real 26.3 APIs
+      - name: Compile against real 26.4.1 APIs
         id: compile
         if: always()
         continue-on-error: true
         shell: bash
         run: bash gradlew compileJava --console=plain 2>&1 | tee compile.log
-      - name: Probe real 26.3 APIs
+      - name: Probe real 26.4.1 APIs
         # Answers the questions in tools/api_probe_queries.txt against the real jars,
         # because a compiler error never says what replaced a removed symbol.
         if: always()

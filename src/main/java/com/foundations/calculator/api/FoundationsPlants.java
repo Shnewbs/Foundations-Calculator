@@ -39,7 +39,7 @@ public final class FoundationsPlants {
         if(!level.hasChunkAt(pos))return List.of();
         var state=level.getBlockState(pos);
         if(state.getBlock() instanceof CropBlock crop&&crop.isMaxAge(state)){
-            var drops=Block.getDrops(state,level,pos,null);return level.setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState())?drops:List.of();
+            var drops=Block.getDrops(state,level,pos,null,null,ItemStack.EMPTY);return level.setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState())?drops:List.of();
         }
         if(external())for(PlantAdapter a:ADAPTERS)if(a.canHarvest(level,pos))return a.harvest(level,pos);
         return List.of();
@@ -84,7 +84,7 @@ public final class FoundationsPlants {
         var before=level.getBlockState(pos);
         if(before.getBlock() instanceof CropBlock crop&&crop.isMaxAge(before)) {
             // Loot is retained locally until the permission-checked removal succeeds. No drops spawn on denial.
-            var drops=Block.getDrops(before,level,pos,null);
+            var drops=Block.getDrops(before,level,pos,null,null,ItemStack.EMPTY);
             return com.foundations.calculator.core.MachineWorldActions.replace(machine,pos,before,Blocks.AIR.defaultBlockState(),
                 ItemStack.EMPTY,com.foundations.calculator.core.MachineWorldActions.Action.HARVEST)
                 ?new HarvestResult(true,drops):HarvestResult.NONE;

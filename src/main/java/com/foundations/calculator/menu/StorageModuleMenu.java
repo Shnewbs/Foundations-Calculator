@@ -28,7 +28,7 @@ public final class StorageModuleMenu extends ChestMenu {
         HeldItemLock.install(this, inventory, heldSlot);
         for (int i = 0; i < 54; i++) {
             Slot original = slots.get(i);
-            Slot guarded = new Slot(getContainer(), i, original.x, original.y) {
+            Slot guarded = new Slot(getContainer(), i, original.x, original.y, original.getSection()) {
                 public boolean mayPlace(ItemStack stack) {
                     return getContainerSlot()<com.foundations.calculator.core.CalculatorConfig.integer("storage.moduleSlots",54)&&stack != module && stack.getItem().canFitInsideContainerItems();
                 }

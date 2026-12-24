@@ -10,7 +10,7 @@ public final class HeldItemLock {
         for (int i = 0; i < menu.slots.size(); i++) {
             Slot old = menu.slots.get(i);
             if (old.container != inventory || old.getContainerSlot() != heldSlot) continue;
-            Slot locked = new Slot(inventory, heldSlot, old.x, old.y) {
+            Slot locked = new Slot(inventory, heldSlot, old.x, old.y, old.getSection()) {
                 public boolean mayPickup(Player player) { return false; }
                 public boolean mayPlace(ItemStack stack) { return false; }
             };

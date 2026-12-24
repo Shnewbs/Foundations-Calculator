@@ -14,7 +14,7 @@ public final class BulkStorageMenu extends AbstractContainerMenu {
     public BulkStorageMenu(int id,Inventory inv,MachineBlockEntity m){
         super(Content.BULK_MENU.get(),id);machine=m;size=m.bulk.getSlots();
         var display=new BasicInventory(size);
-        for(int i=0;i<size;i++){final int index=i;addSlot(new InventorySlot(display,i,16+(i%9)*24,40+(i/9)*30){
+        for(int i=0;i<size;i++){final int index=i;addSlot(new InventorySlot(display,i,16+(i%9)*24,40+(i/9)*30,Slot.Section.CONTAINER){
             public ItemStack getItem(){
                 if(inv.player.level().isClientSide())return super.getItem();
                 ItemStack sample=m.bulk.getStackInSlot(index);
@@ -22,8 +22,8 @@ public final class BulkStorageMenu extends AbstractContainerMenu {
             }
             public boolean mayPlace(ItemStack stack){return false;}public boolean mayPickup(Player p){return false;}
         });}
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inv,col+row*9+9,43+col*18,153+row*18));
-        for(int col=0;col<9;col++)addSlot(new Slot(inv,col,43+col*18,211));
+        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inv,col+row*9+9,43+col*18,153+row*18,Slot.Section.INVENTORY));
+        for(int col=0;col<9;col++)addSlot(new Slot(inv,col,43+col*18,211,Slot.Section.HOTBAR));
         counts=inv.player.level().isClientSide()?new SimpleContainerData(size*2):new ContainerData(){public int get(int i){return i%2==0?m.bulk.count(i/2)&65535:m.bulk.count(i/2)>>>16;}public void set(int i,int v){}public int getCount(){return size*2;}};addDataSlots(counts);m.startOpen(inv.player);
     }
     @Override public void removed(Player player){super.removed(player);machine.stopOpen(player);}

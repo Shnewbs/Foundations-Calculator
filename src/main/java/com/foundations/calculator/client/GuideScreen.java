@@ -112,7 +112,7 @@ public final class GuideScreen extends Screen {
         search=new EditBox(font,navX+10,bookTop+68,Math.max(60,navWidth-20),18,Component.literal("Search field guides"));
         search.setMaxLength(256);search.setHint(Component.literal("Search the guide…"));search.setValue(query);
         search.setResponder(value->{query=value;listOffset=0;refreshSearch();});
-        search.visible=listVisible();search.active=listVisible();addRenderableWidget(search);
+        search.setVisible(listVisible());search.active=listVisible();addRenderableWidget(search);
     }
 
     private void buildHotspots(){
@@ -269,7 +269,7 @@ public final class GuideScreen extends Screen {
         if(catalogChanged||recipeRevision!=RecipeIndex.revision()||configRevision!=CalculatorConfig.revision()||valueRevision!=GuideValues.revision()||(minecraft.level!=null&&researchRevision!=ResearchData.revision(minecraft.level))||waiting&&age%10==0)buildDocument();
     }
 
-    @Override public void extractBackground(GuiGraphicsExtractor g,int x,int y,float delta){}
+    @Override public void extractBackground(GuiGraphicsExtractor g){}
 
     private void renderBookShell(GuiGraphicsExtractor g,int accent){
         g.fill(0,0,width,height,0x8d000000);
@@ -362,7 +362,7 @@ public final class GuideScreen extends Screen {
             }
             if(!row.image().isEmpty()&&!row.image().equals("text_inset")){
                 int dw=Math.min(pageWidth,row.imageW());if(row.imageH()*dw/row.imageW()>512)dw=dw*512/(row.imageH()*dw/row.imageW());
-                g.pose().pushMatrix();g.pose().translate(pageX,y);g.pose().scale((float)dw/row.imageW(),(float)row.height()/row.imageH());g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,Identifier.parse(row.image()),0,0,0,0,row.imageW(),row.imageH(),row.imageW(),row.imageH());g.pose().popMatrix();
+                g.pose().pushMatrix();g.pose().translate(pageX,y);g.pose().scale((float)dw/row.imageW(),(float)row.height()/row.imageH());g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED,Identifier.parse(row.image()),0,0,0,0,row.imageW(),row.imageH(),row.imageW(),row.imageH());g.pose().popMatrix();
             }
             if(row.action()!=null&&mx>=pageX&&mx<pageX+pageWidth&&my>=Math.max(y,contentTop)&&my<Math.min(y+row.height(),contentBottom)&&tip.isEmpty())tip="Open";
         }
@@ -370,13 +370,14 @@ public final class GuideScreen extends Screen {
         if(maxScroll()>0){int track=contentBottom-contentTop,thumb=Math.max(18,track*track/Math.max(track,documentHeight));int sy=contentTop+(track-thumb)*scroll/Math.max(1,maxScroll());g.fill(pageX+pageWidth+4,contentTop,pageX+pageWidth+6,contentBottom,0xffc7baa2);g.fill(pageX+pageWidth+3,sy,pageX+pageWidth+7,sy+thumb,accent);}
     }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
+    @Override public void extractRenderState(GuiGraphicsExtractor g){
+        int mx=g.mouseX(),my=g.mouseY();
         hovered=ItemStack.EMPTY;tip="";int accent=0xff000000|ClientConfig.color(ClientConfig.ACCENT,0x47acb9);
         renderBookShell(g,accent);
         if(listVisible())renderContents(g,mx,my,accent);
         if(pageVisible())renderPage(g,mx,my,accent);
         renderHotspots(g,mx,my,accent);
-        super.extractRenderState(g,mx,my,delta); // only the search EditBox renders here; book content stays crisp.
+        super.extractRenderState(g); // only the search EditBox renders here; book content stays crisp.
         if(!message.isEmpty())g.setTooltipForNextFrame(font,Component.literal(message),Math.min(mx,width-20),Math.min(my,height-20));
         else if(!hovered.isEmpty())g.setTooltipForNextFrame(font,hovered,mx,my);
         else if(!tip.isEmpty())g.setTooltipForNextFrame(font,Component.literal(tip),mx,my);

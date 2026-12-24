@@ -12,8 +12,8 @@ public final class ResearchScreen extends Screen {
     private final Screen parent;private int page;private boolean mastery;
     public ResearchScreen(Screen parent){super(Component.literal("Foundations · Research"));this.parent=parent;}
     protected void init(){addRenderableWidget(Button.builder(Component.literal("Recipes / Mastery"),b->mastery=!mastery).bounds(width-200,8,126,20).build());addRenderableWidget(Button.builder(Component.literal("Back"),b->onClose()).bounds(width-68,8,56,20).build());addRenderableWidget(Button.builder(Component.literal("Previous"),b->page=Math.max(0,page-1)).bounds(width/2-100,height-30,94,20).build());addRenderableWidget(Button.builder(Component.literal("Next"),b->page++).bounds(width/2+6,height-30,94,20).build());}
-    public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float delta){
-        super.extractRenderState(g,x,y,delta);g.fill(8,34,width-8,height-36,0xee18242d);g.text(font,title,14,14,0xffa5e6ec,false);
+    @Override public void extractRenderState(GuiGraphicsExtractor g){
+        int x=g.mouseX(),y=g.mouseY();super.extractRenderState(g);g.fill(8,34,width-8,height-36,0xee18242d);g.text(font,title,14,14,0xffa5e6ec,false);
         g.textWithWordWrap(font,Component.literal("Study one of the shown samples in a Research Chamber to unlock its calculator recipes. Unlocks are saved on the server."),18,44,width-36,0xffc4d5df);
         if(minecraft.level==null)return;
         if(mastery){int i=0;for(String family:ResearchData.FAMILIES){long count=ResearchData.clientMastery.getOrDefault(family,0L);int target=ResearchData.target(family);int top=90+i++*34;g.text(font,family+": "+count+" / "+target+" ("+(int)Math.min(100,100.0*count/target)+"%)",20,top,0xff7ee3ce,false);g.fill(20,top+14,width-20,top+18,0xff30424e);g.fill(20,top+14,20+(int)((width-40)*Math.min(1,(double)count/target)),top+18,0xff45cbd3);}return;}

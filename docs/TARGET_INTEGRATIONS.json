@@ -81,5 +81,53 @@
         ]
       }
     ]
+  },
+  "26.4.1": {
+    "jei": [
+      {
+        "id": "dxwMsmOi",
+        "version": "32.5.0.18",
+        "games": [
+          "26.4",
+          "26.4.1"
+        ]
+      }
+    ],
+    "mezzconfig": [
+      {
+        "id": "kfdIZlNI",
+        "version": "0.7.6",
+        "games": [
+          "26.4.1"
+        ]
+      }
+    ],
+    "jade": [
+      {
+        "id": "TGzBmrcQ",
+        "version": "26.4.3+neoforge",
+        "games": [
+          "26.4.1"
+        ]
+      }
+    ],
+    "ae2": [
+      {
+        "id": "4pgZQmq7",
+        "version": "26.4.1-alpha",
+        "games": [
+          "26.4.1"
+        ]
+      }
+    ],
+    "guideme": [
+      {
+        "id": "KrYHL3VX",
+        "version": "26.4.3-alpha",
+        "games": [
+          "26.4.1"
+        ]
+      }
+    ]
   }
 }

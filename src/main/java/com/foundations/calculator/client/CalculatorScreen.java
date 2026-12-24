@@ -34,7 +34,7 @@ public final class CalculatorScreen extends AbstractContainerScreen<CalculatorMe
             controls.put(100,toggle);addRenderableWidget(toggle);updateSides();
         }
     }
-    private void updateSides(){for(int i=20;i<26;i++)if(controls.containsKey(i))controls.get(i).visible=sidesOpen;if(controls.containsKey(100))controls.get(100).setMessage(Component.literal(sidesOpen?"Back":"Sides"));}
+    private void updateSides(){for(int i=20;i<26;i++)if(controls.containsKey(i))controls.get(i).setVisible(sidesOpen);if(controls.containsKey(100))controls.get(100).setMessage(Component.literal(sidesOpen?"Back":"Sides"));}
     private void button(int id,String label,int x,int y,int w){Button b=Button.builder(Component.literal(label),v->minecraft.gameMode.handleInventoryButtonClick(menu.containerId,id)).bounds(leftPos+x,topPos+y,w,id==0?20:16).build();controls.put(id,b);addRenderableWidget(b);}
     protected void containerTick(){super.containerTick();
         if(menu.kind.equals("weather_controller")){controls.get(10).setMessage(Component.literal(new String[]{"Time","Rain","Thunder"}[Math.floorMod(menu.state(13),3)]));controls.get(11).setMessage(Component.literal(menu.state(13)==0?(menu.state(14)==0?"Day":"Night"):(menu.state(14)==0?"Off":"On")));}
@@ -43,7 +43,7 @@ public final class CalculatorScreen extends AbstractContainerScreen<CalculatorMe
         for(int side=0;side<6;side++)if(controls.containsKey(20+side))controls.get(20+side).setMessage(Component.literal(new String[]{"D","U","N","S","W","E"}[side]+new String[]{"A","←","→","×"}[Math.floorMod(menu.state(18+side),4)]));
         if(menu.kind.endsWith("greenhouse"))controls.get(10).setMessage(Component.literal(menu.state(15)==0?"Pause":"Resume"));
     }
-    public void extractBackground(GuiGraphicsExtractor g,int x,int y,float partial){
+    @Override public void extractBackground(GuiGraphicsExtractor g){
         g.fill(leftPos-1,topPos-1,leftPos+imageWidth+1,topPos+imageHeight+1,ClientConfig.color(ClientConfig.ACCENT,0x47acb9));
         g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,ClientConfig.color(ClientConfig.BACKGROUND,0x18242d));
         g.fill(leftPos+4,topPos+4,leftPos+imageWidth-4,topPos+17,ClientConfig.color(ClientConfig.PANEL,0x30424e));
@@ -81,7 +81,7 @@ public final class CalculatorScreen extends AbstractContainerScreen<CalculatorMe
         return menu.status().label;
     }
     private int statusColor(){return switch(menu.status()){case NEED_POWER,NO_RECIPE,OUTPUT_BLOCKED,INCOMPLETE,NEED_FUEL,NEED_INPUT,NEED_FEED,NEED_REDSTONE->0xffffc66b;default->ClientConfig.color(ClientConfig.MUTED,0xa9bbc8);};}
-    protected void extractLabels(GuiGraphicsExtractor g,int x,int y){
+    @Override protected void extractLabels(GuiGraphicsExtractor g){
         g.text(font,title,titleLabelX,titleLabelY,ClientConfig.color(ClientConfig.TEXT,0xedf4f8),false);
         if(menu.kind.endsWith("greenhouse")){
             String text=statusText()+" · CO₂ "+(((menu.state(11)&65535)|((menu.state(12)&65535)<<16))/1000)+"%";
@@ -89,8 +89,8 @@ public final class CalculatorScreen extends AbstractContainerScreen<CalculatorMe
         }
         g.text(font,playerInventoryTitle,inventoryLabelX,inventoryLabelY,ClientConfig.color(ClientConfig.MUTED,0xb4c6cf),false);
     }
-    public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float partial){
-        super.extractRenderState(g,x,y,partial);extractTooltip(g,x,y);
+    @Override public void extractRenderState(GuiGraphicsExtractor g){
+        int x=g.mouseX(),y=g.mouseY();super.extractRenderState(g);
         if(!sidesOpen&&x>=leftPos+12&&x<=leftPos+220&&y>=topPos+statusY()&&y<=topPos+statusY()+10){
             String detail=menu.status().label+(menu.requiredEnergy()>0?String.format(" — requires %,d FE",menu.requiredEnergy()):"");
             if(!isOverControl(x,y))g.setTooltipForNextFrame(font,font.split(Component.literal(detail),210),x,y);
@@ -98,8 +98,9 @@ public final class CalculatorScreen extends AbstractContainerScreen<CalculatorMe
         if(controls.containsKey(27)&&controls.get(27).isMouseOver(x,y))g.setTooltipForNextFrame(font,font.split(Component.literal("Server power report in chat: sides, limits and blocked transfers. Closes this screen."),210),x,y);
         if(controls.containsKey(26)&&controls.get(26).isMouseOver(x,y))g.setTooltipForNextFrame(font,Component.literal(new String[]{"Redstone: always active","Redstone: signal required","Redstone: signal disables","Redstone: paused"}[Math.floorMod(menu.state(27),4)]),x,y);
         if(sidesOpen&&x>=leftPos+12&&x<leftPos+186&&y>=topPos+126&&y<topPos+142)g.setTooltipForNextFrame(font,font.split(Component.literal("A: automatic machine role; ←: input; →: output; ×: disabled"),210),x,y);
-        if(ClientConfig.flag(ClientConfig.SLOT_HINTS)&&hoveredSlot!=null&&hoveredSlot.getItem().isEmpty()&&hoveredSlot.index<25){
-            String help=slotHint(hoveredSlot.index);if(!help.isEmpty())g.setTooltipForNextFrame(font,font.split(Component.literal(help),210),x,y);
+        var hovered=getHoveredSlot();
+        if(ClientConfig.flag(ClientConfig.SLOT_HINTS)&&hovered!=null&&hovered.slot().isActive()&&hovered.slot().getItem().isEmpty()&&hovered.slot().index<25){
+            String help=slotHint(hovered.slot().index);if(!help.isEmpty())g.setTooltipForNextFrame(font,font.split(Component.literal(help),210),x,y);
         }
     }
     private boolean outputTrack(double x,double y){return menu.maxOutputRow()>0&&x>=leftPos+216&&x<leftPos+226&&y>=topPos+44&&y<topPos+82;}
@@ -112,7 +113,7 @@ public final class CalculatorScreen extends AbstractContainerScreen<CalculatorMe
     @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event,boolean doubleClick){if(event.button()==0&&outputTrack(event.x(),event.y())){draggingOutputs=true;dragOutputs(event.y());return true;}return super.mouseClicked(event,doubleClick);}
     @Override public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event,double dx,double dy){if(draggingOutputs&&event.button()==0){dragOutputs(event.y());return true;}return super.mouseDragged(event,dx,dy);}
     @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event){if(event.button()==0)draggingOutputs=false;return super.mouseReleased(event);}
-    private boolean isOverControl(int x,int y){for(Button b:controls.values())if(b.visible&&b.isMouseOver(x,y))return true;return false;}
+    private boolean isOverControl(int x,int y){for(Button b:controls.values())if(b.isVisible()&&b.isMouseOver(x,y))return true;return false;}
     private String slotHint(int slot){
         if(slot==0){String circuit=switch(menu.kind){
             case "processing_chamber"->"Dirty or damaged circuits. Default cycle: 1,000 FE, 25 seconds.";

@@ -86,7 +86,7 @@ public class CalculatorItem extends Item {
         if(mode.equals("info_calculator"))return InteractionResult.CONSUME;
         if(List.of("calculator","scientific_calculator","atomic_calculator","flawless_calculator","dynamic_module").contains(mode)){
             String selectedMode=mode;
-            ((ServerPlayer)player).openMenu(new SimpleMenuProvider((id,inv,p)->CalculatorMenu.forModuleItem(id,inv,hand,selectedMode),stack.getHoverName()),b->{b.writeBoolean(false);b.writeEnum(hand);b.writeUtf(selectedMode);});
+            player.openMenu(new com.foundations.calculator.menu.SyncedMenuProvider((id,inv,p)->CalculatorMenu.forModuleItem(id,inv,hand,selectedMode),stack.getHoverName(),b->{b.writeBoolean(false);b.writeEnum(hand);b.writeUtf(selectedMode);}));
             return InteractionResult.CONSUME;
         }
         if(mode.equals("crafting_calculator")){
@@ -95,7 +95,7 @@ public class CalculatorItem extends Item {
             storage(carrier).extractEnergy(cost,false);player.openMenu(new SimpleMenuProvider((id,inv,p)->new PortableCraftingMenu(id,inv,hand),stack.getHoverName()));return InteractionResult.CONSUME;
         }
         if(mode.equals("smelting_module")){
-            ((ServerPlayer)player).openMenu(new SimpleMenuProvider((id,inv,p)->new com.foundations.calculator.menu.SmeltingModuleMenu(id,inv,hand),stack.getHoverName()),b->b.writeEnum(hand));return InteractionResult.CONSUME;
+            player.openMenu(new com.foundations.calculator.menu.SyncedMenuProvider((id,inv,p)->new com.foundations.calculator.menu.SmeltingModuleMenu(id,inv,hand),stack.getHoverName(),b->b.writeEnum(hand)));return InteractionResult.CONSUME;
         }
         if(mode.equals("storage_module")){
             ItemStack module=stack;Runnable save=module==carrier?()->{}:()->ModuleWorkstation.saveSelected(carrier,module);

@@ -33,7 +33,7 @@ def main():
     compatibility=json.loads((ROOT/'validation/neoforge-minimum/neoforge-compatibility.json').read_text())
     assert compatibility['passed'] and compatibility['declared_range'] in (ROOT/'src/main/resources/META-INF/neoforge.mods.toml').read_text(),'Minimum NeoForge validation is missing'
     client=json.loads((ROOT/'validation/port-client/client-checks.json').read_text())
-    assert client['passed'],'Native client validation is missing'
+    assert client['passed'] and client['integrations_client']['passed'],'Native client validation is missing'
     digest = fingerprint()
     if json.loads(receipt.read_text())['source_sha256'] != digest:
         raise ValueError('Source changed while native port validation ran')
@@ -45,7 +45,7 @@ def main():
         assert next(m for m in meta['mods'] if m['modId']=='foundations_calculator')['version']==version
         mc = next(d for d in meta['dependencies']['foundations_calculator'] if d['modId']=='minecraft')['versionRange']
         target = mc.removeprefix('[').removesuffix(']')
-        assert target in {'26.1.2', '26.3'} and mc==f'[{target}]'
+        assert target in {'26.1.2', '26.3', '26.4.1'} and mc==f'[{target}]'
         for n in z.namelist():
             if n.endswith('.class') and n.startswith('com/foundations/calculator/'):
                 assert 'NativePortSmoke' not in n and 'PortClientSmoke' not in n and 'GameTests' not in n
@@ -72,7 +72,8 @@ def main():
     assert all(r['passed'] and r['native_regression_assertions']>=220 and not r['resource_errors'] for r in reports)
     if candidate_stage(version)=='release_candidate':
         for mode in ['', '-integrations']:
-            assert 'FOUNDATIONS_RC1_REGRESSIONS_PASSED' in (ROOT/f'build/port-startup{mode}.log').read_text(),'Missing native RC regression marker'
+            log=(ROOT/f'build/port-startup{mode}.log').read_text()
+            assert 'FOUNDATIONS_RC1_REGRESSIONS_PASSED' in log and 'FOUNDATIONS_LOOT_COMMANDS_PASSED' in log,'Missing native RC regression marker'
     release_type=candidate_type(version)
     audit={'version':version,'minecraft_version':target,'release_type':release_type,
            'candidate_stage':candidate_stage(version),'release_eligible':release_type=='alpha' or candidate_stage(version)=='release_candidate','native_build_and_current_source_match':True,

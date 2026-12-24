@@ -102,10 +102,10 @@ for e in es:
  if id.startswith('crop_'):
   seed,produce={'crop_broccoli':('broccoli_seeds','broccoli'),'crop_prunae':('prunae_seeds','coal_dust'),'crop_fiddledew':('fiddledew_fruit','fiddledew_fruit')}[id]
   pools=[{'rolls':1,'entries':[{'type':'minecraft:item','name':N+':'+seed}]}]
-  pools.append({'rolls':1,'entries':[{'type':'minecraft:item','name':N+':'+produce}],'conditions':[{'condition':'minecraft:block_state_property','block':N+':'+id,'properties':{'age':'7'}}]})
+  pools.append({'rolls':1,'entries':[{'type':'minecraft:item','name':N+':'+produce}],'condition':{'type':'minecraft:match_block','blocks':N+':'+id,'state':{'age':'7'}}})
  elif id.endswith('_leaves'):
-  silk={'condition':'minecraft:any_of','terms':[{'condition':'minecraft:match_tool','predicate':{'items':['minecraft:shears']}},{'condition':'minecraft:match_tool','predicate':{'predicates':{'minecraft:enchantments':[{'enchantments':'minecraft:silk_touch','levels':{'min':1}}]}}}]}
-  pools=[{'rolls':1,'entries':[{'type':'minecraft:alternatives','children':[{'type':'minecraft:item','name':N+':'+id,'conditions':[silk]},{'type':'minecraft:item','name':N+':'+id.replace('_leaves','_sapling'),'conditions':[{'condition':'minecraft:random_chance','chance':.05}]}]}]}]
+  silk={'type':'minecraft:any_of','terms':[{'type':'minecraft:match_tool','predicate':{'items':['minecraft:shears']}},{'type':'minecraft:match_tool','predicate':{'predicates':{'minecraft:enchantments':[{'enchantments':'minecraft:silk_touch','levels':{'min':1}}]}}}]}
+  pools=[{'rolls':1,'entries':[{'type':'minecraft:alternatives','children':[{'type':'minecraft:item','name':N+':'+id,'condition':silk},{'type':'minecraft:item','name':N+':'+id.replace('_leaves','_sapling'),'condition':{'type':'minecraft:random_chance','chance':.05}}]}]}]
  else:pools=[{'rolls':1,'entries':[{'type':'minecraft:item','name':N+':'+id}]}]
  write(Path('data')/N/'loot_table/blocks'/f'{id}.json',{'type':'minecraft:block','pools':pools})
 for name in ['amethyst','tanzanite','pear','diamond']:

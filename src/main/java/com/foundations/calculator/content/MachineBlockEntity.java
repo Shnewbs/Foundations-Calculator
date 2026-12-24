@@ -438,5 +438,6 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     public CompoundTag getUpdateTag(HolderLookup.Provider lookup){CompoundTag tag=new CompoundTag();tag.put("Program",program.copy());tag.putInt("Progress",progress);tag.putInt("TotalTicks",totalTicks);tag.putLong("Energy",energy.stored());tag.putLong("LastCrank",lastCrankTick);if(!inventory.getStackInSlot(0).isEmpty())tag.put("Display",PlatformItems.save(inventory.getStackInSlot(0),lookup));return tag;}
     public void handleUpdateTag(CompoundTag tag,HolderLookup.Provider lookup){program=tag.getCompoundOrEmpty("Program");progress=tag.getIntOr("Progress",0);totalTicks=tag.getIntOr("TotalTicks",0);energy.load(tag.getLongOr("Energy",0L));lastCrankTick=tag.getLongOr("LastCrank",0L);inventory.setStackInSlot(0,tag.contains("Display")?PlatformItems.load(tag.get("Display"),lookup).orElse(ItemStack.EMPTY):ItemStack.EMPTY);}
     public Component getDisplayName(){return getBlockState().getBlock().getName();}
+    @Override public void writeClientSideData(AbstractContainerMenu menu,net.minecraft.network.RegistryFriendlyByteBuf b){b.writeBoolean(true);b.writeBlockPos(worldPosition);}
     public AbstractContainerMenu createMenu(int id,Inventory inv,Player p){return bulkInventory()?new com.foundations.calculator.menu.BulkStorageMenu(id,inv,this):CalculatorMenu.forMachine(id,inv,this);}
 }

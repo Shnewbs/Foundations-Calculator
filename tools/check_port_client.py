@@ -59,10 +59,19 @@ run=Path('run');run.mkdir(exist_ok=True)
 code,log,ready=launch(['runServer'],evidence/'world-creation.log',300,True)
 if code!=0 or not ready:raise SystemExit('Native client smoke world could not be saved')
 (run/'options.txt').write_text('onboardAccessibility:false\nguiScale:2\ntutorialStep:none\nrenderDistance:4\nsimulationDistance:3\nmaxFps:60\n')
-shutil.copytree(run/'FoundationsPortClient',run/'saves/FoundationsPortClient',dirs_exist_ok=True)
-code,log,_=launch(['runClient','-PportClientSmoke'],evidence/'client.log',600)
-markers=['FOUNDATIONS_PORT_RENDER_OVERLAYS_PASSED','FOUNDATIONS_PORT_ITEM_NAMES_PASSED','FOUNDATIONS_PORT_OUTPUT_MENU_PASSED','FOUNDATIONS_PORT_CLIENT_PASSED']
-names=['01-native-chamber-colors.png','02-native-output-page.png']
-report={'client_exit_code':code,'markers':{m:m in log for m in markers},'screenshots':names,'passed':code==0 and all(m in log for m in markers) and all((evidence/'screenshots'/n).exists() for n in names)}
+markers=['FOUNDATIONS_PORT_RENDER_OVERLAYS_PASSED','FOUNDATIONS_PORT_ITEM_NAMES_PASSED','FOUNDATIONS_PORT_OUTPUT_MENU_PASSED','FOUNDATIONS_PORT_SCREENS_PASSED','FOUNDATIONS_PORT_CLIENT_PASSED']
+names=['01-native-chamber-colors.png','02-native-output-page.png','03-field-guide.png','04-research.png','05-bulk-storage.png','06-smelting-module.png','07-portable-calculator.png']
+def walkthrough(arguments,logfile):
+    # Each walkthrough starts from the same pristine world and must produce its own screenshots.
+    shutil.rmtree(run/'saves/FoundationsPortClient',ignore_errors=True);shutil.rmtree(evidence/'screenshots',ignore_errors=True)
+    shutil.copytree(run/'FoundationsPortClient',run/'saves/FoundationsPortClient')
+    code,log,_=launch(['runClient','-PportClientSmoke',*arguments],evidence/logfile,600)
+    return {'client_exit_code':code,'markers':{m:m in log for m in markers},'passed':code==0 and all(m in log for m in markers) and all((evidence/'screenshots'/n).exists() for n in names)}
+
+
+# Integrations register client-only plugins, so a dedicated server cannot validate them.
+integrations=walkthrough(['-PwithIntegrations'],'client-integrations.log')
+report={**walkthrough([],'client.log'),'screenshots':names,'integrations_client':integrations}
+report['passed']=report['passed'] and integrations['passed']
 (evidence/'client-checks.json').write_text(json.dumps(report,indent=2)+'\n')
 if not report['passed']:raise SystemExit('Native real-client validation failed; inspect validation/port-client/client.log')

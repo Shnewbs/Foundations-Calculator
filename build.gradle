@@ -7,9 +7,11 @@ group = 'com.foundations.calculator'
 base { archivesName = 'FoundationsCalculator' }
 java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
 neoForge {
-    version = providers.gradleProperty('neoforgeVersion').getOrElse('26.3.0.52-beta')
+    version = providers.gradleProperty('neoforgeVersion').getOrElse('26.4.1.5-beta')
     accessTransformers.from(file('src/main/resources/META-INF/accesstransformer.cfg'))
     runs {
+        // Lets independent local checks use separate worlds at the same time.
+        if(project.hasProperty('runDir')) configureEach { gameDirectory = file(project.property('runDir')) }
         client {
             client()
             if(project.hasProperty('portClientSmoke')) {
@@ -93,7 +95,7 @@ tasks.named('runGameTestServer') {
 
 // Optional APIs are compile-only. A normal release still needs only NeoForge.
 repositories { maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } } }
-def integrationVersions = [jei:'3B1tTT57', jade:'dVB8U7Td', ae2:'PDPQ4WfW']
+def integrationVersions = [jei:'dxwMsmOi', jade:'TGzBmrcQ', ae2:'4pgZQmq7']
 dependencies {
     integrationVersions.each { name, release ->
         compileOnly("maven.modrinth:${name == "mi" ? "modern-industrialization" : name}:${release}") { transitive = false }
@@ -103,8 +105,12 @@ dependencies {
     }
 }
 
+// JEI 32 moved its configuration library into a separate required mod.
+if (project.hasProperty('withIntegrations') || project.hasProperty('withJei')) {
+    dependencies { runtimeOnly('maven.modrinth:mezzconfig:kfdIZlNI') { transitive = false } }
+}
 if (project.hasProperty('withIntegrations') || project.hasProperty('withAe2')) {
-    dependencies { runtimeOnly('maven.modrinth:guideme:69ocM6po') { transitive = false } }
+    dependencies { runtimeOnly('maven.modrinth:guideme:KrYHL3VX') { transitive = false } }
 }
 // Unavailable target integrations must never pull 1.21.1 runtime binaries into a newer-platform run.
 for (name in ['KubeJS','Crafttweaker','Emi','Mekanism','Mi','Gtceu','Grandpower']) {
@@ -158,11 +164,11 @@ tasks.named('test') { dependsOn checkGuideApi }
 // Validate the new platform boundary independently while the remaining mod APIs migrate.
 sourceSets {
     portEnergy {
-        java.srcDirs = ['platform/26.3/src/main/java','src/main/java']
+        java.srcDirs = ['platform/26.4.1/src/main/java','src/main/java']
         java.include 'com/foundations/calculator/platform/**', 'com/foundations/calculator/core/EnergyOperations.java', 'com/foundations/calculator/core/IngredientAllocation.java', 'com/foundations/calculator/core/StaggeredWork.java', 'com/foundations/calculator/core/SnapshotAssembly.java', 'com/foundations/calculator/core/EnergyBalancing.java', 'com/foundations/calculator/core/UuidTags.java', 'com/foundations/calculator/core/StoredEnergy.java', 'com/foundations/calculator/api/EnergyPort.java', 'com/foundations/calculator/api/LongEnergyStorage.java'
     }
     portEnergyTest {
-        java.srcDirs = ['platform/26.3/src/test/java']
+        java.srcDirs = ['platform/26.4.1/src/test/java']
         compileClasspath += sourceSets.portEnergy.output
         runtimeClasspath += sourceSets.portEnergy.output
     }
@@ -183,7 +189,7 @@ tasks.named('compileJava') { options.compilerArgs.addAll(['-Xmaxerrs','1000']) }
 
 // Compile native platform classes into the mod itself, under the game class loader.
 // The isolated portEnergy source set remains exclusively for platform unit tests.
-sourceSets.main.java.srcDir('platform/26.3/src/main/java')
+sourceSets.main.java.srcDir('platform/26.4.1/src/main/java')
 
 // Capture signatures from the exact native compile classpath while the port is incomplete.
 tasks.register('capturePortApi', Exec) {

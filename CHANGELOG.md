@@ -1,3 +1,18 @@
+# 26.4.1-0.1.0-rc.2
+
+Release candidate (GitHub prerelease / CurseForge beta), not stable.
+
+- Fix the client failing to load when Jade is installed. RC1 for 26.1.2 and 26.3 is affected; release checks now also run the real client with all matching integrations.
+- Fix loot conditions ignored since the Minecraft 26.3 loot format change: leaves drop saplings at 5% again and only drop themselves with shears or silk touch; crops only drop produce when mature. The published 26.3 RC1 is affected; 26.1.2 and 1.21.1 are not.
+- Add native regressions for all seven affected loot tables and for the operator commands and their suggestions.
+- Disable line-ending conversion so the hash-verified sources build from a default Windows clone.
+- First Minecraft 26.4.1 build (NeoForge 26.4.1.5-beta or newer, Java 25):
+  - Register screens, renderers and item model types through the new client registries.
+  - Send menu opening data through the menu provider; declare slot sections for keyboard navigation and narration.
+  - Move operator commands to serializable arguments, suggestions and permission checks, which 26.4 requires at server start.
+  - Extend the real-client walkthrough to the Field Guide, research, bulk storage, smelting module and portable calculator screens.
+  - Matching integrations: JEI 32.5.0.18 (now needs MezzConfig), Jade 26.4.3, AE2 26.4.1-alpha and GuideMe 26.4.3-alpha.
+
 # 0.1.0-rc.1
 
 Release candidate (GitHub prerelease / CurseForge beta), not stable. See docs/RC1_AUDIT.md.

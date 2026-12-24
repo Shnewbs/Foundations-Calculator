@@ -7,7 +7,7 @@ import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-/** 26.3 storage boundary: long amounts, reversible transfers and commit-only notifications. */
+/** 26.4.1 storage boundary: long amounts, reversible transfers and commit-only notifications. */
 public class TransactionalEnergyStorage extends SnapshotJournal<Long> implements EnergyHandler {
     private long amount;
     private final LongSupplier capacity, rate;

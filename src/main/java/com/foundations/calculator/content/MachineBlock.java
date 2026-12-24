@@ -56,7 +56,7 @@ public class MachineBlock extends BaseEntityBlock {
                 }else if(java.util.Set.of("transmitter","scarecrow","weather_station","rain_sensor").contains(machine.kind())){
                     String message=switch(machine.kind()){case "transmitter"->"Speeds up conductor masts within 20 blocks.";case "scarecrow"->"Grows nearby plants every "+CalculatorConfig.SCARECROW_INTERVAL.get()+" ticks.";case "rain_sensor"->level.isRaining()?"Rain detected · redstone 15":"Dry · redstone 0";default->machine.program.contains("Mast")?"Linked to mast at "+net.minecraft.core.BlockPos.of(machine.program.getLongOr("Mast",0L)).toShortString():"No conductor mast within 10 blocks.";};
                     player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(message));
-                }else ((ServerPlayer)player).openMenu(machine,b->{b.writeBoolean(true);b.writeBlockPos(pos);});
+                }else player.openMenu(machine);
             }
             return InteractionResult.SUCCESS;
         }return InteractionResult.PASS;

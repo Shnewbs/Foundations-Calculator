@@ -1,7 +1,7 @@
 package com.foundations.calculator.core;
 
 import com.foundations.calculator.FoundationsCalculator;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import java.util.*;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -26,7 +26,7 @@ public final class ConfigDiagnostics {
             "Automation: "+CalculatorConfig.machineFlag(id,"itemAutomation")+"; FE input/output: "+CalculatorConfig.machineFlag(id,"energyInput")+"/"+CalculatorConfig.machineFlag(id,"energyOutput"));
     }
     @SubscribeEvent public static void commands(RegisterCommandsEvent event){
-        var config=Commands.literal("config").requires(s->s.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
+        var config=Commands.literal("config").requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS));
         config.executes(ctx->emit(ctx.getSource(),
             "Foundations Calculator config: "+CalculatorConfig.keys().size()+" server keys",
             "Balance preset: "+CalculatorConfig.presetName()+" (applyPreset="+CalculatorConfig.flag("balance.applyPreset",false)+")",
@@ -40,20 +40,20 @@ public final class ConfigDiagnostics {
             "2 Balanced — 2x capacity/transfer, 0.85x process energy, 0.90x time",
             "3 Expert — 0.75x capacity/transfer, 1.50x process energy, 1.15x time",
             "4 High Power — 16x capacity, 8x transfer, 0.75x time")));
-        config.then(Commands.literal("machine").then(Commands.argument("id",StringArgumentType.word())
-            .suggests((ctx,b)->{machines().forEach(b::suggest);return b.buildFuture();})
-            .executes(ctx->machine(ctx.getSource(),StringArgumentType.getString(ctx,"id")))));
-        config.then(Commands.literal("get").then(Commands.argument("key",StringArgumentType.greedyString())
-            .suggests((ctx,b)->{CalculatorConfig.keys().stream().filter(k->k.startsWith(b.getRemaining())).limit(50).forEach(b::suggest);return b.buildFuture();})
+        config.then(Commands.literal("machine").then(Commands.argument("id",StringArgument.word())
+            .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server,ctx,b)->{machines().forEach(b::suggest);return b.buildFuture();}))
+            .executes(ctx->machine(ctx.getSource(),StringArgument.getString(ctx,"id")))));
+        config.then(Commands.literal("get").then(Commands.argument("key",StringArgument.greedyString())
+            .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server,ctx,b)->{CalculatorConfig.keys().stream().filter(k->k.startsWith(b.getRemaining())).limit(50).forEach(b::suggest);return b.buildFuture();}))
             .executes(ctx->{
-                String key=StringArgumentType.getString(ctx,"key");
+                String key=StringArgument.getString(ctx,"key");
                 var value=CalculatorConfig.configuredValue(key);
                 if(value.isEmpty()){ctx.getSource().sendFailure(Component.literal("Unknown Calculator setting: "+key));return 0;}
                 return emit(ctx.getSource(),key+" = "+value.get(),"Configured value. Use /foundations config machine <id> for derived machine totals.");
             })));
-        config.then(Commands.literal("find").then(Commands.argument("text",StringArgumentType.greedyString())
+        config.then(Commands.literal("find").then(Commands.argument("text",StringArgument.greedyString())
             .executes(ctx->{
-                String text=StringArgumentType.getString(ctx,"text").toLowerCase(Locale.ROOT);
+                String text=StringArgument.getString(ctx,"text").toLowerCase(Locale.ROOT);
                 var matches=CalculatorConfig.keys().stream().filter(k->k.toLowerCase(Locale.ROOT).contains(text)).sorted().toList();
                 if(matches.isEmpty())return emit(ctx.getSource(),"No Calculator settings match: "+text);
                 emit(ctx.getSource(),"Matching settings: "+matches.size()+" (showing up to 20). Use /foundations config get <key>.");

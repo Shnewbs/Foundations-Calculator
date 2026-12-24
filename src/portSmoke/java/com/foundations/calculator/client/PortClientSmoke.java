@@ -72,11 +72,29 @@ public final class PortClientSmoke {
         if(ticks==120)capture(mc,"01-native-chamber-colors.png");
         if(ticks==140)mc.getSingleplayerServer().execute(()->{
             var player=mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();var m=(MachineBlockEntity)player.level().getBlockEntity(ORIGIN.offset(-3,0,-3));player.teleportTo(-2.5,64,-1.5);
-            player.openMenu(m,buf->{buf.writeBoolean(true);buf.writeBlockPos(m.getBlockPos());});
+            player.openMenu(m);
         });
         if(ticks==180){require(mc.player.containerMenu instanceof CalculatorMenu,"Native machine menu opens");var menu=(CalculatorMenu)mc.player.containerMenu;mc.gameMode.handleInventoryButtonClick(menu.containerId,1001);}
         if(ticks==210){var menu=(CalculatorMenu)mc.player.containerMenu;require(menu.outputRow()==1&&menu.slots.get(17).getItem().is(Items.DIAMOND),"Native overflow page synchronizes its actual item");capture(mc,"02-native-output-page.png");System.out.println("FOUNDATIONS_PORT_OUTPUT_MENU_PASSED");}
-        if(ticks>=280&&captures.get()==2){System.out.println("FOUNDATIONS_PORT_CLIENT_PASSED");mc.stop();}
+        // Every remaining screen class: 26.4 rewrote screen extraction, slots and menu opening.
+        if(ticks==230){mc.player.closeContainer();mc.gui.setScreen(new GuideScreen());}
+        if(ticks==260){require(mc.gui.screen() instanceof GuideScreen,"Field Guide stays open");capture(mc,"03-field-guide.png");}
+        if(ticks==270)mc.gui.setScreen(new ResearchScreen(null));
+        if(ticks==290){require(mc.gui.screen() instanceof ResearchScreen,"Research screen stays open");capture(mc,"04-research.png");}
+        if(ticks==300){mc.gui.setScreen(null);mc.getSingleplayerServer().execute(()->{
+            var player=mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();var chest=(MachineBlockEntity)player.level().getBlockEntity(ORIGIN.offset(3,0,-3));
+            chest.bulk.insertItem(0,new ItemStack(Items.DIAMOND,64),false);player.teleportTo(3.5,64,-1.5);player.openMenu(chest);
+        });}
+        if(ticks==330){require(mc.gui.screen() instanceof BulkStorageScreen&&mc.player.containerMenu.slots.get(0).getItem().is(Items.DIAMOND),"Bulk storage opens with its contents");capture(mc,"05-bulk-storage.png");}
+        if(ticks==340){mc.player.closeContainer();hold(mc,"smelting_module");}
+        if(ticks==360)mc.gameMode.useItem(mc.player,net.minecraft.world.InteractionHand.MAIN_HAND);
+        if(ticks==385){require(mc.gui.screen() instanceof SmeltingModuleScreen,"Held smelting module opens through the use packet");capture(mc,"06-smelting-module.png");}
+        if(ticks==395){mc.player.closeContainer();hold(mc,"scientific_calculator");}
+        if(ticks==415)mc.gameMode.useItem(mc.player,net.minecraft.world.InteractionHand.MAIN_HAND);
+        if(ticks==440){require(mc.gui.screen() instanceof CalculatorScreen&&((CalculatorMenu)mc.player.containerMenu).kind.equals("scientific_calculator"),"Held calculator opens with its synchronized mode");capture(mc,"07-portable-calculator.png");}
+        if(ticks==450){System.out.println("FOUNDATIONS_PORT_SCREENS_PASSED");}
+        if(ticks>=460&&captures.get()==7){System.out.println("FOUNDATIONS_PORT_CLIENT_PASSED");mc.stop();}
     }
+    private static void hold(Minecraft mc,String item){mc.getSingleplayerServer().execute(()->mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Content.item(item))));}
     private PortClientSmoke(){}
 }

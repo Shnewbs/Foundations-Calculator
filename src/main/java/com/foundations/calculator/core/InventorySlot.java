@@ -9,8 +9,8 @@ import net.minecraft.world.item.ItemStack;
 public class InventorySlot extends Slot {
     private final BasicInventory inventory;
     private final int index;
-    public InventorySlot(BasicInventory inventory, int slot, int x, int y) {
-        super(new SimpleContainer(0), slot, x, y);
+    public InventorySlot(BasicInventory inventory, int slot, int x, int y, Slot.Section section) {
+        super(new SimpleContainer(0), slot, x, y, section);
         this.inventory = inventory;
         this.index = slot;
     }

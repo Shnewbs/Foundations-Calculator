@@ -22,11 +22,30 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 public final class PortedFeatureAssertions {
     public static void run(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> assertions){
         var failed=new ArrayList<String>();BiConsumer<Boolean,String> check=(passed,message)->{if(passed)assertions.accept(true,message);else failed.add(message);};
-        leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);
+        wood(level,pos,check);terrain(check);leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);lantern(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);
         assertions.accept(failed.isEmpty(),"Ported features: "+String.join(" | ",failed));
         System.out.println("FOUNDATIONS_PORTED_FEATURES_PASSED");
     }
     private static boolean has(List<ItemStack> stacks,String id){return stacks.stream().anyMatch(s->s.is(Content.item(id)));}
+    private static void wood(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        level.setBlockAndUpdate(pos,Content.block("basic_greenhouse").defaultBlockState());var house=(MachineBlockEntity)level.getBlockEntity(pos);
+        for(String tree:new String[]{"amethyst","tanzanite","pear","diamond"})
+            check.accept(GreenhouseProgram.acceptsInput(house,0,new ItemStack(Content.item(tree+"_log")))&&GreenhouseProgram.acceptsInput(house,1,new ItemStack(Content.item(tree+"_stairs")))&&GreenhouseProgram.acceptsInput(house,3,new ItemStack(Content.item(tree+"_planks"))),"Greenhouses can be built from "+tree+" wood");
+        check.accept(GreenhouseProgram.acceptsInput(house,1,new ItemStack(Items.QUARTZ_STAIRS))&&!GreenhouseProgram.acceptsInput(house,1,new ItemStack(Items.STONE)),"Greenhouses accept stairs of any material");
+        house.suppressDrops=true;clear(level,pos);
+        level.setBlockAndUpdate(pos,Blocks.OAK_FENCE.defaultBlockState());level.setBlockAndUpdate(pos.east(),Content.block("pear_fence").defaultBlockState());
+        check.accept(level.getBlockState(pos).getValue(FenceBlock.EAST),"Wooden fences connect to vanilla wooden fences");
+        clear(level,pos.east());clear(level,pos);
+        check.accept(new ItemStack(Content.item("rotten_pear")).is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c","slime_balls"))),"Rotten pears count as slime balls");
+    }
+    private static void terrain(BiConsumer<Boolean,String> check){
+        var slab=Blocks.STONE_SLAB.defaultBlockState();var type=net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE;
+        var DOUBLE=net.minecraft.world.level.block.state.properties.SlabType.DOUBLE;var TOP=net.minecraft.world.level.block.state.properties.SlabType.TOP;
+        check.accept(AtomicTerrainModule.placed(slab.setValue(type,DOUBLE)).getValue(type)!=DOUBLE&&AtomicTerrainModule.placed(slab.setValue(type,TOP)).getValue(type)==TOP
+            &&AtomicTerrainModule.placed(Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES,4)).getValue(CandleBlock.CANDLES)==1
+            &&AtomicTerrainModule.placed(Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE,7)).getValue(CropBlock.AGE)==0
+            &&AtomicTerrainModule.placed(Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.X)).getValue(RotatedPillarBlock.AXIS)==Direction.Axis.X,"The Atomic Terrain Module places only what one item pays for");
+    }
     private static void leaves(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
         for(String[] tree:new String[][]{{"pear_leaves","pear","rotten_pear"},{"diamond_leaves","weakened_diamond","flawless_diamond"}}){
             var state=Content.block(tree[0]).defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
@@ -88,6 +107,16 @@ public final class PortedFeatureAssertions {
         check.accept(has(Block.getDrops(state,level,at,level.getBlockEntity(at),null,ItemStack.EMPTY),"calculator_screen"),"A Calculator Screen drops the item that places it");
         clear(level,pos);check.accept(level.isEmptyBlock(at),"A Calculator Screen falls off with its wall");
         sweep(level,new AABB(at).inflate(3));
+    }
+    private static void lantern(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        level.setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());var at=pos.east();var player=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"[Lantern]"));
+        player.setPos(at.getX()+2.5,at.getY(),at.getZ()+.5);var stack=new ItemStack(Content.item("gas_lantern_off"));player.setItemInHand(InteractionHand.MAIN_HAND,stack);
+        stack.useOn(new net.minecraft.world.item.context.UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(pos).add(.5,0,0),Direction.EAST,pos,false)));
+        var state=level.getBlockState(at);
+        check.accept(state.getBlock() instanceof GasLanternBlock&&state.getValue(GasLanternBlock.WALL)&&state.getValue(MachineBlock.FACING)==Direction.EAST&&state.getShape(level,at).max(Direction.Axis.X)<.4,"A Gas Lantern placed on a wall hangs from it");
+        clear(level,pos);state=level.getBlockState(at);
+        check.accept(state.getBlock() instanceof GasLanternBlock&&!state.getValue(GasLanternBlock.WALL),"A Gas Lantern stands on its own once the wall is gone");
+        player.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);clear(level,at);sweep(level,new AABB(at).inflate(3));
     }
     private static void plug(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
         level.setBlockAndUpdate(pos,Content.block("calculator_plug").defaultBlockState());var player=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"[Plug]"));

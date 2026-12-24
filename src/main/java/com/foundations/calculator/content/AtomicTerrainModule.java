@@ -1,6 +1,7 @@
 package com.foundations.calculator.content;
 
 import com.foundations.calculator.core.*;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.*;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
@@ -10,6 +11,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.*;
 
 /** Two-step material binding; replacements respect break/place protection and never copy block entities. */
 public final class AtomicTerrainModule {
@@ -25,7 +28,7 @@ public final class AtomicTerrainModule {
             UtilityItems.put(module,tag);return InteractionResult.CONSUME;
         }
         if(!tag.contains("TerrainTarget")||!tag.getString("TerrainSource").equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString()))return InteractionResult.PASS;
-        var replacement=NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK),tag.getCompound("TerrainTarget"));
+        var replacement=placed(NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK),tag.getCompound("TerrainTarget")));
         if(replacement.isAir()||replacement.hasBlockEntity()||replacement.getDestroySpeed(level,pos)<0||replacement.is(state.getBlock())||!replacement.canSurvive(level,pos)||replacement.is(TagKey.create(Registries.BLOCK,Content.id("atomic_terrain_blacklist"))))return InteractionResult.FAIL;
         int slot=-1;boolean consume=!player.isCreative()&&CalculatorConfig.flag("module.atomic_terrain_module.requireReplacementItem",true);
         if(consume){for(int i=0;i<player.getInventory().items.size();i++)if(player.getInventory().getItem(i).is(replacement.getBlock().asItem())){slot=i;break;}if(slot<0){player.displayClientMessage(Component.literal("A replacement block is required in your inventory."),true);return InteractionResult.FAIL;}}
@@ -40,5 +43,15 @@ public final class AtomicTerrainModule {
         if(CalculatorConfig.flag("module.atomic_terrain_module.dropOriginal",true)&&!player.isCreative())for(ItemStack drop:Block.getDrops(state,(ServerLevel)level,pos,null,player,player.getMainHandItem()))player.getInventory().placeItemBackInInventory(drop);
         level.updateNeighborsAt(pos,replacement.getBlock());level.sendBlockUpdated(pos,state,replacement,3);return InteractionResult.CONSUME;
     }
+    /** What one item places: the chosen orientation, but never extra layers, slabs, candles, growth or water that one item does not pay for. */
+    public static BlockState placed(BlockState chosen){
+        BlockState state=chosen.getBlock().defaultBlockState();
+        for(Property<?> p:chosen.getProperties()){
+            Class<?> type=p.getValueClass();
+            if(type==Direction.class||type==Direction.Axis.class||type==Half.class||type==SlabType.class&&chosen.getValue(BlockStateProperties.SLAB_TYPE)!=SlabType.DOUBLE)state=copy(state,chosen,p);
+        }
+        return state;
+    }
+    private static <T extends Comparable<T>> BlockState copy(BlockState into,BlockState from,Property<T> property){return into.setValue(property,from.getValue(property));}
     private AtomicTerrainModule(){}
 }

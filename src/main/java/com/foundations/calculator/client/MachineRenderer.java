@@ -67,7 +67,7 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
     }
     public int getViewDistance(){return ClientConfig.SPEC.isLoaded()?ClientConfig.RENDER_DISTANCE.get():64;}
     private void display(MachineBlockEntity m,PoseStack pose,MultiBufferSource buffers,int light){
-        pose.pushPose();pose.translate(.5,.7,.5);pose.mulPose(Axis.YP.rotationDegrees(-m.getBlockState().getValue(MachineBlock.FACING).toYRot()));pose.translate(0,0,.505);pose.scale(.008f,-.008f,.008f);
+        pose.pushPose();pose.translate(.5,.58,.5);pose.mulPose(Axis.YP.rotationDegrees(-m.getBlockState().getValue(MachineBlock.FACING).toYRot()));pose.translate(0,0,-.355);pose.scale(.008f,-.008f,.008f);
         Font font=Minecraft.getInstance().font;String text=com.foundations.calculator.core.EnergyDisplay.compact(m.program.getLong("ScreenEnergy"))+" FE";font.drawInBatch(text,-font.width(text)/2f,0,0xff7ee3ce,false,pose.last().pose(),buffers,Font.DisplayMode.NORMAL,0,light);
         String capacity="/ "+com.foundations.calculator.core.EnergyDisplay.compact(m.program.getLong("ScreenCapacity"));font.drawInBatch(capacity,-font.width(capacity)/2f,12,0xffc4d5df,false,pose.last().pose(),buffers,Font.DisplayMode.NORMAL,0,light);pose.popPose();
     }

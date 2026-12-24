@@ -1,7 +1,20 @@
 {
   "variants": {
-    "": {
-      "model": "foundations_calculator:block/algorithm_assimilator"
+    "facing=north": {
+      "model": "foundations_calculator:block/algorithm_assimilator",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "foundations_calculator:block/algorithm_assimilator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "foundations_calculator:block/algorithm_assimilator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "foundations_calculator:block/algorithm_assimilator",
+      "y": 270
     }
   }
 }

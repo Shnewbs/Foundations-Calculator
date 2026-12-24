@@ -122,6 +122,10 @@ public final class PortClientSmoke {
             level.setBlockAndUpdate(ORIGIN.offset(-2,2,2),Content.block("power_cube").defaultBlockState());((MachineBlockEntity)level.getBlockEntity(ORIGIN.offset(-2,2,2))).energy.receive(20000,false);
             level.setBlockAndUpdate(ORIGIN.offset(-2,2,3),Content.block("calculator_screen_block").defaultBlockState().setValue(MachineBlock.FACING,south));
             for(int i=0;i<2;i++){var lamp=ORIGIN.offset(i*2,2,3);level.setBlockAndUpdate(lamp,Content.block("gas_lantern_off").defaultBlockState().setValue(MachineBlock.FACING,south).setValue(GasLanternBlock.WALL,true));if(i==1)((MachineBlockEntity)level.getBlockEntity(lamp)).burnTime=2000;}
+            x=-4;for(String kind:java.util.List.of("stone_separator","algorithm_separator","reinforced_furnace","analysing_chamber","health_processor","hunger_processor","advanced_power_cube","stone_separator","reinforced_furnace")){
+                var at=ORIGIN.offset(x++,1,3);level.setBlockAndUpdate(at,Content.block(kind).defaultBlockState().setValue(MachineBlock.FACING,south));var m=(MachineBlockEntity)level.getBlockEntity(at);
+                if(x>4){m.energy.receiveEnergy(50000,false);m.inventory.setStackInSlot(0,new ItemStack(kind.equals("stone_separator")?Items.IRON_ORE:Items.RAW_IRON,64));m.program.putInt("Side"+net.minecraft.core.Direction.UP.get3DDataValue(),2);}
+            }
             player.teleportTo(.5,64.5,8.5);
         });}
         if(ticks==540){mc.player.setYRot(180);mc.player.setXRot(8);mc.setScreen(null);}

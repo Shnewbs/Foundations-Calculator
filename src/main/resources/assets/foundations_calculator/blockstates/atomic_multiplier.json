@@ -1,7 +1,20 @@
 {
   "variants": {
-    "": {
-      "model": "foundations_calculator:block/atomic_multiplier"
+    "facing=north": {
+      "model": "foundations_calculator:block/atomic_multiplier",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "foundations_calculator:block/atomic_multiplier",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "foundations_calculator:block/atomic_multiplier",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "foundations_calculator:block/atomic_multiplier",
+      "y": 270
     }
   }
 }

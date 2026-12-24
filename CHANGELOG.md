@@ -1,3 +1,21 @@
+# 26.1.2-0.1.0-rc.4
+
+Release candidate (GitHub prerelease / CurseForge beta), not stable.
+
+## Fixed
+
+- Fix item duplication with the Atomic Terrain Module: it copied double slabs, stacked candles and grown crops whole for the price of one item. It now copies only the direction a block faces.
+- Greenhouses, the CO2 Generator, Dynamic Calculator, Module Workstation, Atomic Multiplier, assimilators and Calculator Screens turn to face the way they were placed. Their models always faced north.
+- Calculator Screens show their text on the panel instead of floating in front of it.
+- Calculator Locators, Calculator Plugs, Rain Sensors and Gas Lanterns look active while they work.
+- Greenhouses can be built with stairs of any material, including this mod's own.
+- This mod's wood counts as wood: its fences connect to vanilla ones, and its planks, stairs, fences, gates and saplings work in recipes and with tools that use the vanilla tags.
+
+## Restored from the original 1.12.2 mod
+
+- Gas Lanterns hang on walls. Lit lanterns and working locators smoke.
+- Rotten Pears work as slime balls in recipes that accept the common slime ball tag.
+
 # 26.1.2-0.1.0-rc.3
 
 Release candidate (GitHub prerelease / CurseForge beta), not stable.

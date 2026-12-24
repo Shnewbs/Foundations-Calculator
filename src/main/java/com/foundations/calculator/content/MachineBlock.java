@@ -48,6 +48,11 @@ public class MachineBlock extends BaseEntityBlock {
     @Override protected BlockState updateShape(BlockState s,LevelReader l,ScheduledTickAccess ticks,BlockPos p,net.minecraft.core.Direction d,BlockPos np,BlockState n,net.minecraft.util.RandomSource random){
         return kind().equals("calculator_screen_block")&&d==s.getValue(FACING).getOpposite()&&n.isAir()?Blocks.AIR.defaultBlockState():super.updateShape(s,l,ticks,p,d,np,n,random);
     }
+    /** A working locator or lit gas lantern smokes, as in the original. */
+    @Override public void animateTick(BlockState s,Level l,BlockPos p,net.minecraft.util.RandomSource random){
+        if(s.getValue(ACTIVE)&&(kind().equals("calculator_locator")||kind().equals("gas_lantern_off")))for(int i=0;i<2;i++)
+            l.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,p.getX()+random.nextFloat(),p.getY()+.5,p.getZ()+random.nextFloat(),0,0,0);
+    }
     public String kind(){return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this).getPath();}
     public int height(){return kind().equals("conductor_mast")?4:kind().equals("scarecrow")?3:1;}
     public void setPlacedBy(Level l,BlockPos p,BlockState s,net.minecraft.world.entity.LivingEntity placer,net.minecraft.world.item.ItemStack stack){super.setPlacedBy(l,p,s,placer,stack);if(!l.isClientSide()&&placer instanceof Player player&&l.getBlockEntity(p) instanceof MachineBlockEntity machine){com.foundations.calculator.core.UuidTags.put(machine.program,"Owner",player.getUUID());machine.setChanged();}if(!l.isClientSide())for(int i=1;i<height();i++)l.setBlockAndUpdate(p.above(i),Content.EXTENSION.get().defaultBlockState().setValue(MachineExtensionBlock.HEIGHT,i));}

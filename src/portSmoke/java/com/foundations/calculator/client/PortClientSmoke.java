@@ -112,7 +112,24 @@ public final class PortClientSmoke {
             require(menu.slots.get(19).getItem().is(Items.EMERALD),"Live machine updates keep an open menu's slots");
             capture(mc,"08-fabrication.png");System.out.println("FOUNDATIONS_PORT_SCREENS_PASSED");
         }
-        if(ticks>=540&&captures.get()==8){System.out.println("FOUNDATIONS_PORT_CLIENT_PASSED");mc.stop();}
+        // Facing, active and wall-mounted world models, seen from the front.
+        if(ticks==530){mc.player.closeContainer();mc.getSingleplayerServer().execute(()->{
+            var player=mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();var level=player.level();var south=net.minecraft.core.Direction.SOUTH;
+            for(int x=-4;x<=4;x++)for(int y=0;y<=2;y++)level.setBlockAndUpdate(ORIGIN.offset(x,y,2),Blocks.STONE.defaultBlockState());
+            int x=-4;for(String kind:java.util.List.of("dynamic_calculator","module_workstation","basic_greenhouse","co2_generator","atomic_multiplier","stone_assimilator","power_cube","calculator_plug","calculator_plug"))
+                level.setBlockAndUpdate(ORIGIN.offset(x++,0,3),Content.block(kind).defaultBlockState().setValue(MachineBlock.FACING,south));
+            ((MachineBlockEntity)level.getBlockEntity(ORIGIN.offset(4,0,3))).inventory.setStackInSlot(0,new ItemStack(Content.item("soil")));
+            level.setBlockAndUpdate(ORIGIN.offset(-2,2,2),Content.block("power_cube").defaultBlockState());((MachineBlockEntity)level.getBlockEntity(ORIGIN.offset(-2,2,2))).energy.receive(20000,false);
+            level.setBlockAndUpdate(ORIGIN.offset(-2,2,3),Content.block("calculator_screen_block").defaultBlockState().setValue(MachineBlock.FACING,south));
+            for(int i=0;i<2;i++){var lamp=ORIGIN.offset(i*2,2,3);level.setBlockAndUpdate(lamp,Content.block("gas_lantern_off").defaultBlockState().setValue(MachineBlock.FACING,south).setValue(GasLanternBlock.WALL,true));if(i==1)((MachineBlockEntity)level.getBlockEntity(lamp)).burnTime=2000;}
+            player.teleportTo(.5,64.5,8.5);
+        });}
+        if(ticks==540){mc.player.setYRot(180);mc.player.setXRot(8);mc.setScreen(null);}
+        if(ticks==600){
+            require(mc.level.getBlockState(ORIGIN.offset(2,2,3)).getValue(MachineBlock.ACTIVE)&&mc.level.getBlockState(ORIGIN.offset(4,0,3)).getValue(MachineBlock.ACTIVE),"Lit lantern and stable plug reach the client");
+            capture(mc,"09-world-models.png");
+        }
+        if(ticks>=620&&captures.get()==9){System.out.println("FOUNDATIONS_PORT_CLIENT_PASSED");mc.stop();}
     }
     private static void hold(Minecraft mc,String item){mc.getSingleplayerServer().execute(()->mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Content.item(item))));}
     private PortClientSmoke(){}

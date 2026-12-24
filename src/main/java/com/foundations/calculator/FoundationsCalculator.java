@@ -15,6 +15,7 @@ public final class FoundationsCalculator {
         Content.register(bus);
         bus.register(com.foundations.calculator.compat.OptionalIntegrations.class);
         bus.register(com.foundations.calculator.network.Networking.class);
+        bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(com.foundations.calculator.content.MaterialDispensing::register));
         bus.addListener(CalculatorConfig::configLoaded);
         bus.addListener(CalculatorConfig::configReloaded);
         bus.addListener(CalculatorConfig::configUnloaded);

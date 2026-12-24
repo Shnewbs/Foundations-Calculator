@@ -66,7 +66,7 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
             case "docking_station"->mesh(kind,"dockingstation",pose,sink,light,overlay);
             case "crank_handle"->{if(ClientConfig.flag(ClientConfig.ANIMATIONS)&&state.lastCrank!=Long.MIN_VALUE&&state.tick-state.lastCrank<18)pose.rotate(Axis.YP.rotationDegrees((state.tick-state.lastCrank+state.partial)*20));mesh(kind,"crank",pose,sink,light,overlay);}
             case "magnetic_flux"->{pose.rotate(Axis.YP.rotationDegrees((float)(state.clock*2)));mesh(kind,"magnetic_flux",pose,sink,light,overlay);}
-            case "weather_station"->{if(state.mast!=null)pose.rotate(Axis.YP.rotation((float)Math.atan2(state.mast.getZ()-state.blockPos.getZ(),state.mast.getX()-state.blockPos.getX())));mesh(kind,"weatherstation_base",pose,sink,light,overlay);pose.translate(0,-.9,-.84);pose.rotate(Axis.XP.rotationDegrees(45));mesh("dish","weatherstation_dish",pose,sink,light,overlay);}
+            case "weather_station"->{if(state.mast!=null)pose.rotate(Axis.YP.rotationDegrees((float)Math.toDegrees(Math.atan2(state.mast.getZ()-state.blockPos.getZ(),state.mast.getX()-state.blockPos.getX()))-90-state.facing.toYRot()));mesh(kind,"weatherstation_base",pose,sink,light,overlay);pose.translate(0,-.9,-.84);pose.rotate(Axis.XP.rotationDegrees(45));mesh("dish","weatherstation_dish",pose,sink,light,overlay);}
             case "fabrication_chamber"->{pose.translate(.5,.375,.75);if(ClientConfig.flag(ClientConfig.ANIMATIONS)&&state.progress>0)pose.rotate(Axis.YP.rotationDegrees((float)(Math.sin(state.clock*.1)*35)));mesh("arm","fabrication_arm_techne",pose,sink,light,overlay);pose.translate(-1,0,0);mesh("arm","fabrication_arm_techne",pose,sink,light,overlay);}
         }
         pose.popPose();
@@ -88,6 +88,7 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
         collector.submitText(pose,-font.width(capacity)/2f,12,net.minecraft.network.chat.Component.literal(capacity).getVisualOrderText(),false,Font.DisplayMode.NORMAL,light,0xffc4d5df,0,0);pose.popPose();
     }
     public int getViewDistance(){return ClientConfig.SPEC.isLoaded()?ClientConfig.RENDER_DISTANCE.get():64;}
-    public boolean shouldRenderOffScreen(){return false;}
+    /** Tall machines must stay visible when only their base section is hidden; the bounding box still culls them. */
+    public boolean shouldRenderOffScreen(){return true;}
     public AABB getRenderBoundingBox(MachineBlockEntity machine){return new AABB(machine.getBlockPos()).inflate(2,4,2);}
 }

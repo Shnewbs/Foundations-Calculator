@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "foundations_calculator:calculator_screen_block"
+          "name": "foundations_calculator:calculator_screen"
         }
       ]
     }

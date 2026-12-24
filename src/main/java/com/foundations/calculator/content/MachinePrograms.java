@@ -272,7 +272,7 @@ public final class MachinePrograms {
             if(stable==0||stable<2&&luck==1)level.explode(null,player.getX(),player.getY(),player.getZ(),(float)(4*CalculatorConfig.decimal("world.locatorExplosionMultiplier",1)),true,CalculatorConfig.flag("world.locatorBlockDamage",true)?Level.ExplosionInteraction.BLOCK:Level.ExplosionInteraction.NONE);
             else if(stable<4&&luck==2)player.igniteForSeconds(20);
             else if(stable<4&&(luck==3||luck==4))level.explode(null,player.getX(),player.getY(),player.getZ(),(float)((luck==3?8:6)*CalculatorConfig.decimal("world.locatorExplosionMultiplier",1)),true,CalculatorConfig.flag("world.locatorBlockDamage",true)?Level.ExplosionInteraction.BLOCK:Level.ExplosionInteraction.NONE);
-            else if(luck>=5&&luck<=14){
+            else if(luck>=5&&luck<=14&&(luck==14||stable<(luck<=6?4:6))){
                 var effect=switch(luck){case 5->MobEffects.CONFUSION;case 6->MobEffects.BLINDNESS;case 10->MobEffects.JUMP;case 11->MobEffects.WATER_BREATHING;case 12->MobEffects.MOVEMENT_SLOWDOWN;case 13->MobEffects.DAMAGE_BOOST;case 14->MobEffects.WITHER;default->null;};
                 if(effect!=null)player.addEffect(new MobEffectInstance(effect,CalculatorConfig.integer("generation.locatorEffectDuration",1000),1));
                 else if(luck<=9)player.getInventory().placeItemBackInInventory(new ItemStack(Content.item(luck==7?"grenade":luck==8?"scientific_calculator":"calculator")));

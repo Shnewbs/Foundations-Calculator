@@ -28,8 +28,8 @@ versionRange="[{target}]"
                'native_reports':[{'integrations_enabled':b,'passed':True,'native_regression_assertions':56} for b in [False,True]]}
         (p/'audit.json').write_text(json.dumps(audit));(p/'notes.md').write_text('Alpha test metadata')
         return p,jar,audit
-    def test_all_three_alphas_get_correct_platform_labels(self):
-        for target in ['1.21.1','26.1.2','26.3']:
+    def test_all_target_alphas_get_correct_platform_labels(self):
+        for target in ['1.21.1','26.1.2','26.3','26.4.1']:
             version=('' if target=='1.21.1' else target+'-')+'0.1.0alpha.R1'
             p,jar,_=self.candidate(target,version)
             data,_=metadata(jar,p/'audit.json',p/'notes.md',version)

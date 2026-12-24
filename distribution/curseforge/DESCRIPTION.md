@@ -1,6 +1,6 @@
 # Foundations Calculator
 
-**Powered machines, circuit research, automation, and configurable energy systems for Minecraft 1.21.1.**
+**Powered machines, circuit research, automation, and configurable energy systems for Minecraft 1.21.1, 26.1.2, 26.3 and 26.4.1.**
 
 Foundations Calculator brings SonarSonic’s Calculator to NeoForge, with its required core systems integrated into one mod. Build powered processing systems, develop circuits through research, store energy, and automate machinery.
 
@@ -15,28 +15,33 @@ Foundations Calculator brings SonarSonic’s Calculator to NeoForge, with its re
 
 ## Requirements
 
-- Minecraft **1.21.1**
-- **NeoForge 21.1.250 or later within the 21.1 series**
-- **Java 21**
+Each Minecraft version has its own file. Download the one that matches your game:
+
+| Minecraft | NeoForge | Java |
+|---|---|---|
+| 1.21.1 | 21.1.219 or later in the 21.1 series | 21 |
+| 26.1.2 | 26.1.2.100 or later for 26.1.2 | 25 |
+| 26.3 | 26.3.0.39-beta or later for 26.3 | 25 |
+| 26.4.1 | 26.4.1.5-beta or later for 26.4.1 | 25 |
+
 - Install Foundations Calculator on **both the client and server**.
 
 No separate Sonar Core or Foundations Guide API download is required. The required core code and guide API are included. Optional mods are not bundled and are not required for standalone play.
 
 ## Optional integrations
 
-Integration support is included for **JEI**, **EMI**, **Jade**, **KubeJS**, and **CraftTweaker**. Optional energy adapters cover **Mekanism**, **GregTech CEu**, **Modern Industrialization**, **Applied Energistics 2**, and **GrandPower**. A Patchouli-compatible field-guide mirror is also included.
+- **All versions:** JEI, Jade, Applied Energistics 2, and GuideMe where matching versions exist. A Patchouli-compatible field-guide mirror is also included.
+- **1.21.1 only:** EMI, KubeJS, CraftTweaker, Mekanism, GregTech CEu, Modern Industrialization, and GrandPower adapters.
 
-Use the Minecraft 1.21.1 NeoForge versions of optional mods and install their own required dependencies. Integration support does not mean every combination of mod versions has been tested. Check the issue tracker when assembling a large pack.
+Optional mods need their own dependencies. Not every combination of mod versions has been tested, so check the issue tracker when assembling a large pack.
 
-## Current release: 0.0.5a.R1 — Alpha
+## Release status
 
-This cumulative release includes the earlier .3, .4, and .5 updates, plus a fix for high-capacity power-cube balancing. Automated build, unit tests, and both 131-test runtime suites passed. Client polish, copied-world migration, multiplayer acceptance, and extended performance testing remain in progress.
-
-**Minecraft 26.3 is still being ported. This file supports 1.21.1 only; 26.4 compatibility is not claimed.**
+Current files are **release candidates**, listed on CurseForge as beta. Automated builds, unit tests and in-game server and client checks pass before each upload. Full survival playthroughs, multiplayer sessions and upgrades of long-running worlds are still being tested. See each file's changelog for its changes.
 
 ## Installation
 
-Install the matching NeoForge version, place the release JAR in your `mods` folder, and launch with Java 21. For a dedicated server, install the same release on the server and all connecting clients. Back up existing worlds before upgrading an alpha build.
+Install the matching NeoForge version, place the release JAR in your `mods` folder, and launch with the Java version listed above. For a dedicated server, install the same release on the server and all connecting clients. Back up existing worlds before upgrading.
 
 ## Credits and support
 

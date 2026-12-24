@@ -33,14 +33,22 @@ def main():
 
 **{stage} prerelease.** CurseForge category: {kind}. This is not a stable release.
 
-Fixes protection preflight for terrain tools, soil/stone conversion, energy screen
-placement, sickles, nutrition leaves and obsidian keys. Denied actions preserve
-resources; callback target/resource changes are rechecked before committing.
-Disabled nutrition, carrier items, cranking and open portable calculations obey
-live server settings. Storage menus invalidate when their selected module changes.
-Idle smelters avoid per-tick data writes; analysis and nutrition use allocation-free
-first-match family selection. Shared leaf rules and unreachable routing are cleaned up.
-Recipe costs, yields, chances, default capacities and machine scan cadence are retained.
+Fixed:
+- Greenhouses harvest torchflowers, pitcher plants and sweet berries. They were planted but never collected, which blocked the plot.
+- JEI/EMI recipe fill puts extractor ingredients in the feed slot instead of the fuel slot.
+- Recipes that name an exact item win over recipes that accept a tag, so stained-glass recipes work again.
+- Weather Station dishes point at their mast whichever way the block faces.
+- The Mods > Config screen shows readable names, and guide live values keep loading on slow or frozen servers.
+
+Restored from the original 1.12.2 mod:
+- Fabrication Chamber: choose the device to build, queue or repeat it, and use circuits from connected Storage Chambers. Automatic mode is unchanged.
+- Jump Module: teleports you onto the block you are looking at, up to 500 blocks away in loaded chunks, for 1,000 FE with a 50-tick cooldown. It previously only pushed you upwards. Servers get new `teleportCost`, `teleportCooldown` and `range` settings; the old `cost`, `cooldown` and `velocity` settings are no longer used.
+- Dispensers throw grenades, baby grenades, small stone and soil. The server setting that disables grenades also applies here.
+- Pear and diamond leaves stop growing at the stage that gives both products, and always give the main one. The Algorithm Assimilator gets the second product from half of its harvests.
+- Calculator Screens are thin, have no collision, fall off with their wall and drop the item that places them. Other low or narrow machines have matching outlines.
+- Use a circuit or soil on a Calculator Plug to insert it.
+
+Existing worlds can update directly; back up first, as with any prerelease.
 
 Native unit tests: {audit['unit_tests']}. Server/integration, minimum-loader and
 real-client evidence is required by the publication workflows. Audit attached.

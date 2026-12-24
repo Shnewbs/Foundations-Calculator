@@ -20,7 +20,7 @@ public final class NutritionPipeBlock extends ConnectedDecorBlock {
     public NutritionPipeBlock(String kind,Properties p){super(p);this.kind=kind;}
     private boolean connects(BlockState s){return s.is(this)||s.is(Content.block(kind.startsWith("amethyst")?"hunger_processor":"health_processor"))||s.is(Content.block(kind.startsWith("amethyst")?"amethyst_log":"tanzanite_log"));}
     public BlockState getStateForPlacement(BlockPlaceContext c){BlockState s=defaultBlockState();for(var e:SIDES.entrySet())s=s.setValue(e.getValue(),connects(c.getLevel().getBlockState(c.getClickedPos().relative(e.getKey()))));return s;}
-    protected BlockState updateShape(BlockState s,Direction d,BlockState n,LevelAccessor l,BlockPos p,BlockPos np){return s.setValue(SIDES.get(d),connects(n));}
+    @Override protected BlockState updateShape(BlockState s,LevelReader level,ScheduledTickAccess ticks,BlockPos p,Direction d,BlockPos np,BlockState neighbor,net.minecraft.util.RandomSource random){return s.setValue(SIDES.get(d),connects(neighbor));}
     protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         int mask=0;for(Direction d:DIRECTIONS)if(s.getValue(SIDES.get(d)))mask|=1<<d.get3DDataValue();
         return SHAPES[mask];

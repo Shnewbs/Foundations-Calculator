@@ -16,6 +16,8 @@ neoForge {
             client()
             if(project.hasProperty('portClientSmoke')) {
                 systemProperty 'foundations.portClientSmoke','true'
+                // Headless validation has only a software Vulkan device, which the game skips by default.
+                if(System.getenv('CI')) systemProperty 'renderpearl.vulkan.allowcpudevice','true'
                 programArguments.addAll('--width','1280','--height','960')
             }
             if(project.hasProperty('powerSmoke')) {

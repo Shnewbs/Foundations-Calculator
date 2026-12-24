@@ -433,10 +433,15 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
             default->{return false;}
         }setChanged();return true;
     }
-    public void onDataPacket(net.minecraft.network.Connection connection,net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket packet,HolderLookup.Provider lookup){handleUpdateTag(packet.getTag(),lookup);}
-    public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket(){return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);}
-    public CompoundTag getUpdateTag(HolderLookup.Provider lookup){CompoundTag tag=new CompoundTag();tag.put("Program",program.copy());tag.putInt("Progress",progress);tag.putInt("TotalTicks",totalTicks);tag.putLong("Energy",energy.stored());tag.putLong("LastCrank",lastCrankTick);if(!inventory.getStackInSlot(0).isEmpty())tag.put("Display",PlatformItems.save(inventory.getStackInSlot(0),lookup));return tag;}
-    public void handleUpdateTag(CompoundTag tag,HolderLookup.Provider lookup){program=tag.getCompoundOrEmpty("Program");progress=tag.getIntOr("Progress",0);totalTicks=tag.getIntOr("TotalTicks",0);energy.load(tag.getLongOr("Energy",0L));lastCrankTick=tag.getLongOr("LastCrank",0L);inventory.setStackInSlot(0,tag.contains("Display")?PlatformItems.load(tag.get("Display"),lookup).orElse(ItemStack.EMPTY):ItemStack.EMPTY);}
+    @Override public void onDataPacket(net.minecraft.network.Connection connection,net.minecraft.world.level.storage.ValueInput input){handleUpdateTag(input);}
+    @Override public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket(){return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);}
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider lookup){CompoundTag tag=new CompoundTag();tag.put("Program",program.copy());tag.putInt("Progress",progress);tag.putInt("TotalTicks",totalTicks);tag.putLong("Energy",energy.stored());tag.putLong("LastCrank",lastCrankTick);if(!inventory.getStackInSlot(0).isEmpty())tag.put("Display",PlatformItems.save(inventory.getStackInSlot(0),level.registryAccess()));return tag;}
+    /** Client packets are partial: never route them through loadAdditional, which resets everything they omit. */
+    @Override public void handleUpdateTag(net.minecraft.world.level.storage.ValueInput input){
+        program=input.read("Program",CompoundTag.CODEC).orElseGet(CompoundTag::new).copy();progress=input.getIntOr("Progress",0);totalTicks=input.getIntOr("TotalTicks",0);
+        energy.load(input.getLongOr("Energy",0L));lastCrankTick=input.getLongOr("LastCrank",Long.MIN_VALUE);
+        inventory.setStackInSlot(0,input.read("Display",ItemStack.CODEC).orElse(ItemStack.EMPTY));
+    }
     public Component getDisplayName(){return getBlockState().getBlock().getName();}
     @Override public void writeClientSideData(AbstractContainerMenu menu,net.minecraft.network.RegistryFriendlyByteBuf b){b.writeBoolean(true);b.writeBlockPos(worldPosition);}
     public AbstractContainerMenu createMenu(int id,Inventory inv,Player p){return bulkInventory()?new com.foundations.calculator.menu.BulkStorageMenu(id,inv,this):CalculatorMenu.forMachine(id,inv,this);}

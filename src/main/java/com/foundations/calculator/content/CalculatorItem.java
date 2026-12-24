@@ -115,7 +115,7 @@ public class CalculatorItem extends Item {
         return super.useOn(c);
     }
     public boolean canFitInsideContainerItems(){return !kind.equals("storage_module")&&!kind.equals("smelting_module")&&!kind.equals("flawless_calculator");}
-    public void inventoryTick(ItemStack stack,Level level,net.minecraft.world.entity.Entity entity,int slot,boolean selected){
+    @Override public void inventoryTick(ItemStack stack,net.minecraft.server.level.ServerLevel level,net.minecraft.world.entity.Entity entity,@javax.annotation.Nullable net.minecraft.world.entity.EquipmentSlot slot){
         if(!CalculatorConfig.enabled(kind))return;
         if(!level.isClientSide()&&CalculatorConfig.flag("module.smelting_module.backgroundProcessing",true)){
             boolean open=entity instanceof Player p&&p.containerMenu instanceof com.foundations.calculator.menu.SmeltingModuleMenu menu&&menu.carrier==stack;

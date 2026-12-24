@@ -35,6 +35,9 @@ def launch(arguments, logfile, timeout, stop_on_ready=False):
                     deadline = time.monotonic() + 60
             if process.poll() is not None:
                 break
+            # The game then waits on an error dialog nobody can answer.
+            if b'Failed to create backend OpenGL' in output:
+                break
         if process.poll() is None:
             os.killpg(process.pid, signal.SIGTERM)
             try:

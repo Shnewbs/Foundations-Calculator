@@ -73,7 +73,7 @@ def main():
     if candidate_stage(version)=='release_candidate':
         for mode in ['', '-integrations']:
             log=(ROOT/f'build/port-startup{mode}.log').read_text()
-            assert 'FOUNDATIONS_RC1_REGRESSIONS_PASSED' in log and 'FOUNDATIONS_LOOT_COMMANDS_PASSED' in log,'Missing native RC regression marker'
+            assert all(marker in log for marker in ('FOUNDATIONS_RC1_REGRESSIONS_PASSED','FOUNDATIONS_LOOT_COMMANDS_PASSED','FOUNDATIONS_HOOKS_PASSED','FOUNDATIONS_FABRICATION_PASSED')),'Missing native RC regression marker'
     release_type=candidate_type(version)
     audit={'version':version,'minecraft_version':target,'release_type':release_type,
            'candidate_stage':candidate_stage(version),'release_eligible':release_type=='alpha' or candidate_stage(version)=='release_candidate','native_build_and_current_source_match':True,

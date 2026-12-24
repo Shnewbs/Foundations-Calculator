@@ -85,15 +85,34 @@ public final class PortClientSmoke {
             var player=mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();var chest=(MachineBlockEntity)player.level().getBlockEntity(ORIGIN.offset(3,0,-3));
             chest.bulk.insertItem(0,new ItemStack(Items.DIAMOND,64),false);player.teleportTo(3.5,64,-1.5);player.openMenu(chest);
         });}
-        if(ticks==330){require(mc.gui.screen() instanceof BulkStorageScreen&&mc.player.containerMenu.slots.get(0).getItem().is(Items.DIAMOND),"Bulk storage opens with its contents");capture(mc,"05-bulk-storage.png");}
+        if(ticks==330){require(mc.gui.screen() instanceof BulkStorageScreen&&mc.player.containerMenu.slots.get(0).getItem().is(Items.DIAMOND),"Bulk storage opens with its contents");
+            require(((MachineBlockEntity)mc.level.getBlockEntity(ORIGIN.offset(3,0,-3))).lid>0,"The chest lid opens for clients");capture(mc,"05-bulk-storage.png");}
         if(ticks==340){mc.player.closeContainer();hold(mc,"smelting_module");}
         if(ticks==360)mc.gameMode.useItem(mc.player,net.minecraft.world.InteractionHand.MAIN_HAND);
         if(ticks==385){require(mc.gui.screen() instanceof SmeltingModuleScreen,"Held smelting module opens through the use packet");capture(mc,"06-smelting-module.png");}
         if(ticks==395){mc.player.closeContainer();hold(mc,"scientific_calculator");}
         if(ticks==415)mc.gameMode.useItem(mc.player,net.minecraft.world.InteractionHand.MAIN_HAND);
         if(ticks==440){require(mc.gui.screen() instanceof CalculatorScreen&&((CalculatorMenu)mc.player.containerMenu).kind.equals("scientific_calculator"),"Held calculator opens with its synchronized mode");capture(mc,"07-portable-calculator.png");}
-        if(ticks==450){System.out.println("FOUNDATIONS_PORT_SCREENS_PASSED");}
-        if(ticks>=460&&captures.get()==7){System.out.println("FOUNDATIONS_PORT_CLIENT_PASSED");mc.stop();}
+        if(ticks==450){mc.player.closeContainer();mc.getSingleplayerServer().execute(()->{
+            var player=mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();var level=player.level();BlockPos at=ORIGIN.offset(5,0,-3);
+            level.setBlockAndUpdate(at,Content.block("fabrication_chamber").defaultBlockState());level.setBlockAndUpdate(at.east(),Content.block("storage_chamber").defaultBlockState());
+            var m=(MachineBlockEntity)level.getBlockEntity(at);var storage=(MachineBlockEntity)level.getBlockEntity(at.east());
+            for(int variant=0;variant<3;variant++){var board=new ItemStack(Content.item("circuit_board_"+variant),32);var tag=com.foundations.calculator.core.CircuitData.tag(board);tag.putBoolean("Analysed",true);tag.putInt("Stable",0);UtilityItems.put(board,tag);storage.bulk.insertItem(variant,board,false);}
+            m.energy.receive(50000,false);m.inventory.setStackInSlot(19,new ItemStack(Items.EMERALD,5));player.teleportTo(5.5,64,-1.5);
+            for(int i=0;i<20&&!FabricationProgram.selected(m).map(r->r.value().outputs().getFirst().stack().is(Content.item("calculator"))).orElse(false);i++)m.action(player,FabricationProgram.NEXT);
+        });}
+        if(ticks==465)mc.getSingleplayerServer().execute(()->{
+            var player=mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();var m=(MachineBlockEntity)player.level().getBlockEntity(ORIGIN.offset(5,0,-3));player.openMenu(m);
+        });
+        if(ticks==480)mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId,FabricationProgram.TOGGLE_REPEAT);
+        if(ticks==520){
+            require(mc.gui.screen() instanceof CalculatorScreen,"Fabrication Chamber opens");var menu=(CalculatorMenu)mc.player.containerMenu;
+            require(FabricationProgram.selected(menu.machine).isPresent()&&FabricationProgram.repeating(menu.machine),"Fabrication choice and repeat reach the client");
+            require(menu.progress()>0&&menu.machine.progress>0,"Fabrication runs from the connected Storage Chamber");
+            require(menu.slots.get(19).getItem().is(Items.EMERALD),"Live machine updates keep an open menu's slots");
+            capture(mc,"08-fabrication.png");System.out.println("FOUNDATIONS_PORT_SCREENS_PASSED");
+        }
+        if(ticks>=540&&captures.get()==8){System.out.println("FOUNDATIONS_PORT_CLIENT_PASSED");mc.stop();}
     }
     private static void hold(Minecraft mc,String item){mc.getSingleplayerServer().execute(()->mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Content.item(item))));}
     private PortClientSmoke(){}

@@ -63,7 +63,7 @@ code,log,ready=launch(['runServer'],evidence/'world-creation.log',300,True)
 if code!=0 or not ready:raise SystemExit('Native client smoke world could not be saved')
 (run/'options.txt').write_text('onboardAccessibility:false\nguiScale:2\ntutorialStep:none\nrenderDistance:4\nsimulationDistance:3\nmaxFps:60\n')
 markers=['FOUNDATIONS_PORT_RENDER_OVERLAYS_PASSED','FOUNDATIONS_PORT_ITEM_NAMES_PASSED','FOUNDATIONS_PORT_OUTPUT_MENU_PASSED','FOUNDATIONS_PORT_SCREENS_PASSED','FOUNDATIONS_PORT_CLIENT_PASSED']
-names=['01-native-chamber-colors.png','02-native-output-page.png','03-field-guide.png','04-research.png','05-bulk-storage.png','06-smelting-module.png','07-portable-calculator.png']
+names=['01-native-chamber-colors.png','02-native-output-page.png','03-field-guide.png','04-research.png','05-bulk-storage.png','06-smelting-module.png','07-portable-calculator.png','08-fabrication.png']
 def walkthrough(arguments,logfile):
     # Each walkthrough starts from the same pristine world and must produce its own screenshots.
     shutil.rmtree(run/'saves/FoundationsPortClient',ignore_errors=True);shutil.rmtree(evidence/'screenshots',ignore_errors=True)

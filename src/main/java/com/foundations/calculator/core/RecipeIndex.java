@@ -37,11 +37,18 @@ public final class RecipeIndex {
         }
         return Optional.empty();
     }
+    /** An exact ingredient outranks a tag that also accepts it, or the exact recipe could never be made.
+     * Research and analysis choose among deliberately overlapping recipes and keep their id order. */
+    private static long breadth(ProcessRecipe recipe) {
+        if(recipe.machine().equals("research")||recipe.machine().startsWith("analysis_"))return 0;
+        return recipe.inputs().stream().mapToLong(i -> i.ingredient().items().count()).sum();
+    }
     private static Index index(Level level) {
         return CACHE.computeIfAbsent(NativeRecipes.map(level),manager -> {
             List<RecipeHolder<ProcessRecipe>> all = manager.byType(Content.PROCESS_TYPE.get()).stream()
                 .filter(r -> RecipePolicies.enabled(r,level)).map(RecipePolicies::apply)
-                .sorted(Comparator.comparing(r -> r.id().identifier().toString())).toList();
+                .sorted(Comparator.<RecipeHolder<ProcessRecipe>>comparingLong(r -> breadth(r.value()))
+                    .thenComparing(r -> r.id().identifier().toString())).toList();
             Map<String,List<RecipeHolder<ProcessRecipe>>> families = new HashMap<>();
             for (var recipe : all) families.computeIfAbsent(recipe.value().machine(), k -> new ArrayList<>()).add(recipe);
             families.replaceAll((key,recipes) -> List.copyOf(recipes));

@@ -48,7 +48,7 @@ ServerEvents.recipes(event => {
   event.custom({
     type: 'foundations_calculator:process',
     machine: 'processing_chamber',
-    ingredients: [{ ingredient: { item: 'foundations_calculator:circuit_board_0' }, count: 1, circuit_state: 2 }],
+    ingredients: [{ ingredient: 'foundations_calculator:circuit_board_0', count: 1, circuit_state: 2 }],
     results: [{ stack: { id: 'minecraft:diamond', count: 1 }, chance: 0.25 }],
     energy: 1000,
     ticks: 200,

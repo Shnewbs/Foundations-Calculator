@@ -6,6 +6,9 @@ public interface EnergyPort {
     int extractEnergy(int amount,boolean simulate);
     int getEnergyStored();
     int getMaxEnergyStored();
+    /** Unclamped amounts, for displays of storage beyond the int range. */
+    default long storedLong(){return getEnergyStored();}
+    default long capacityLong(){return getMaxEnergyStored();}
     boolean canExtract();
     boolean canReceive();
 }

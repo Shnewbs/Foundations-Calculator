@@ -108,7 +108,7 @@ public final class FoundationsEnergy {
         return new LongEnergyStorage(){
             public long receive(long amount,boolean simulate){return fe.receiveEnergy((int)Math.min(Integer.MAX_VALUE,Math.max(0L,amount)),simulate);}
             public long extract(long amount,boolean simulate){return fe.extractEnergy((int)Math.min(Integer.MAX_VALUE,Math.max(0L,amount)),simulate);}
-            public long stored(){return Math.max(0,fe.getEnergyStored());}public long capacity(){return Math.max(0,fe.getMaxEnergyStored());}
+            public long stored(){return Math.max(0L,fe.storedLong());}public long capacity(){return Math.max(0L,fe.capacityLong());}
             public boolean canReceive(){return fe.canReceive();}public boolean canExtract(){return fe.canExtract();}
         };
     }

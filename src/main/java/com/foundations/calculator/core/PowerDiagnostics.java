@@ -94,6 +94,7 @@ public final class PowerDiagnostics {
         var route=FoundationsEnergy.blockRoute(level,pos,side.getOpposite()); var target=route.storage();
         if(target==null)return "no compatible neighbor port";
         String prefix="outbound "+route.id()+": ";
+        if(target.getMaxEnergyStored()>0&&target.getEnergyStored()>=target.getMaxEnergyStored())return prefix+"receiver full";
         if(!target.canReceive())return prefix+"input disabled by side, direction, integration or native rules";
         if(offered<=0)return prefix+"source empty / transfer rate zero";
         var plan=conversion(route.id());
@@ -154,7 +155,7 @@ public final class PowerDiagnostics {
             if(storage==null)return emit(source,List.of("Held item: no compatible energy capability"));
             return emit(source,List.of("Held item: "+stack.getHoverName().getString()+"; selected route "+route.id(),
                     "Base-equivalent storage: "+storage.getEnergyStored()+" / "+storage.getMaxEnergyStored()+" FE",
-                    "Can charge: "+storage.canReceive()+"; can discharge: "+storage.canExtract()+". Reports do not mutate the item."));
+                    "Can charge now: "+storage.canReceive()+"; can discharge now: "+storage.canExtract()+". Reports do not mutate the item."));
         }));
         event.getDispatcher().register(Commands.literal("foundations").then(power));
     }

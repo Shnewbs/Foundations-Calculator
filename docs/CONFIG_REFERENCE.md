@@ -1051,16 +1051,16 @@ Generated from the same catalog loaded by the mod: **4,274 settings**. See [CONF
 | `module.smelting_module.cost` | `1000` | 0 … 2147483647 | Cost. See the category rules in CONFIGURATION.md. |
 | `module.smelting_module.ticks` | `1000` | 1 … 2147483647 | Ticks. See the category rules in CONFIGURATION.md. |
 | `module.warp_module.cost` | `1000` | 0 … 2147483647 | Cost. See the category rules in CONFIGURATION.md. |
-| `module.jump_module.cost` | `100` | 0 … 2147483647 | Cost. See the category rules in CONFIGURATION.md. |
+| `module.jump_module.teleportCost` | `1000` | 0 … 2147483647 | Teleport cost. See the category rules in CONFIGURATION.md. |
+| `module.jump_module.range` | `500` | 1 … 500 | Range. See the category rules in CONFIGURATION.md. |
 | `module.ender_pearl.cost` | `1000` | 0 … 2147483647 | Cost. See the category rules in CONFIGURATION.md. |
 | `module.grenade.cost` | `10000` | 0 … 2147483647 | Cost. See the category rules in CONFIGURATION.md. |
 | `module.end_diamond.cooldown` | `10` | 0 … 2147483647 | Cooldown. See the category rules in CONFIGURATION.md. |
 | `module.ender_pearl.cooldown` | `10` | 0 … 2147483647 | Cooldown. See the category rules in CONFIGURATION.md. |
 | `module.grenade.cooldown` | `10` | 0 … 2147483647 | Cooldown. See the category rules in CONFIGURATION.md. |
-| `module.jump_module.cooldown` | `0` | 0 … 2147483647 | Cooldown. See the category rules in CONFIGURATION.md. |
+| `module.jump_module.teleportCooldown` | `50` | 0 … 2147483647 | Teleport cooldown. See the category rules in CONFIGURATION.md. |
 | `module.warp_module.cooldown` | `0` | 0 … 2147483647 | Cooldown. See the category rules in CONFIGURATION.md. |
 | `module.flawless_calculator.maxModules` | `16` | 1 … 16 | Max modules. See the category rules in CONFIGURATION.md. |
-| `module.jump_module.velocity` | `1.0` | 0.01 … 4.0 | Velocity. See the category rules in CONFIGURATION.md. |
 | `module.ender_pearl.velocity` | `1.5` | 0.1 … 5.0 | Velocity. See the category rules in CONFIGURATION.md. |
 | `module.grenade.velocity` | `1.5` | 0.1 … 5.0 | Velocity. See the category rules in CONFIGURATION.md. |
 | `module.end_diamond.velocity` | `1.5` | 0.1 … 5.0 | Velocity. See the category rules in CONFIGURATION.md. |

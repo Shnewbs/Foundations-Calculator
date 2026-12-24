@@ -12,7 +12,7 @@ The base is current Git, not the attached historical 0.0.2a.R2 archive. Original
 | Dynamic Calculator and assembly lanes | DynamicProgram and dynamic module; fixed lane ranges, live structure checks, per-lane reload-sensitive selections |
 | Extraction, Precision, Processing, Restoration, Reassembly and separators | Shared ProcessRecipe / MachineBlockEntity processing; counted ingredient allocation, crafting remainders and pending backpressure; previous six-to-54 output expansion retained |
 | Analysing Chamber, random circuit states and analysis rewards | CircuitData / analyse(); sorted reward selection, no change to RNG draws or rewards; avoid building seven filtered lists per circuit |
-| Fabrication Chamber | Existing port uses explicit recipe inputs and ordinary output inventory. Original connected Storage Chamber discovery/output-selection workflow is a known interface/automation difference; this audit does not silently replace the established port workflow |
+| Fabrication Chamber | Output selection, queue/repeat and connected Storage Chamber discovery restored after RC1; Automatic mode keeps the earlier slot-only behaviour |
 | Research Chamber | Original registration was commented out; port deliberately revives it with persistent per-player/server-wide groups and mastery. Existing policy remains unchanged |
 | Storage Chamber, Reinforced Chest, Algorithm Assimilator | Separate legal item samples and bulk counts, persistence, menus, extraction, category rules and native transaction rollback retained |
 | Basic, Advanced, Flawless Greenhouses and CO2/lanterns | Blueprint resources, formation, carbon bands, seed import, tending, growth, farmland/water, owner protection, external plant adapter paths reviewed; schedules and callbacks retained |
@@ -21,7 +21,7 @@ The base is current Git, not the attached historical 0.0.2a.R2 archive. Original
 | Weather Controller, Rain Sensor, magnet and energy screen | Existing signal/weather/filter/energy display behavior retained; player screen placement now asks placement permission at the actual destination |
 | Workstation and installed modules | Preserve one authoritative owner; invalidate an open storage projection when selection changes; idle smelters stop per-tick tag writes and healthy nutrition carriers avoid unchanged component rewrites |
 | Terrain, advanced/atomic terrain, soil/small stone, sickle and obsidian key | New shared PlayerWorldActions preflight, fresh target/hand/resource checks, costs and drops only after successful change; no transient atomic-terrain placement/rollback on denial |
-| Warp, Jump, Ender/End Diamond, Grenades, swords/tools, crops/leaves/saplings and materials | Existing module dispatch, energy, cooldown, world/load/border and config paths reviewed; no default effects or enabled-feature balance changed |
+| Warp, Jump, Ender/End Diamond, Grenades, swords/tools, crops/leaves/saplings and materials | Existing module dispatch, energy, cooldown, world/load/border and config paths reviewed; no default effects or enabled-feature balance changed. After RC1 the Jump Module teleport, dispenser throwing and leaf yields were restored to the original behaviour |
 | Teleporter, Flawless Furnace, Flawless Capacitor | Source classes exist upstream, but their block registrations are commented out in the pinned 1.12.2 source. Their absence is not treated as a regression in active original content |
 
 ## NeoForge and Mojang boundary review
@@ -40,4 +40,8 @@ Cancellation and reentrancy tests exercise actual tools, event listeners and inv
 
 Performance changes remove redundant recipe filtering, idle module serialization and unreachable routing. Ordinary calculator energy queries no longer allocate and scan a 16-entry empty module inventory. Only reinforced chests register the client tick callback that advances chest lids; other machine animation remains render-driven. They preserve recipe order, random draws, probabilities, processing costs, output order and scan cadence. Existing bounded caches and native transaction boundaries are kept; no foreign handlers, players or permissions are newly cached. No whole-mod TPS/FPS improvement is claimed without a representative player-world profile.
 
-Open acceptance: extended multiplayer/protection-mod combinations, a copied user-world upgrade from older releases, exhaustive survival progression, original Fabrication interface parity, and long-duration large-farm/network profiling. Automated runtime tests and client walkthroughs establish their tested operations, not those entire playthroughs.
+Open acceptance: extended multiplayer/protection-mod combinations, a copied user-world upgrade from older releases, exhaustive survival progression, and long-duration large-farm/network profiling. Automated runtime tests and client walkthroughs establish their tested operations, not those entire playthroughs.
+
+## Differences from 1.12.2 kept as port balance
+
+Leaf growth uses one configurable chance for all four trees; the original used 1/8, 1/20 for pears and 1/50 for diamonds. Speed and Energy upgrades use configurable per-upgrade factors rather than the original 16-upgrade curve. The Hand Cranked Generator can be cranked directly and its handle never breaks. Calculator-tree leaves decay, and pear and diamond leaves can be picked by hand.

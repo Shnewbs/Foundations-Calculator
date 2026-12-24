@@ -10,8 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class CalculatorSapling extends SaplingBlock {
     private final boolean diamond;
     public CalculatorSapling(boolean diamond,TreeGrower grower,Properties p){super(grower,p);this.diamond=diamond;}
-    protected boolean mayPlaceOn(BlockState state,BlockGetter level,BlockPos pos){return diamond&&CalculatorConfig.flag("plants.diamondSaplingRequiresSupport",true)?state.is(Content.block("end_diamond_block")):super.mayPlaceOn(state,level,pos);}
-    public void advanceTree(ServerLevel level,BlockPos pos,BlockState state,RandomSource random){
+    @Override protected boolean mayPlaceOn(BlockState state,BlockGetter level,BlockPos pos){return diamond&&CalculatorConfig.flag("plants.diamondSaplingRequiresSupport",true)?state.is(Content.block("end_diamond_block")):super.mayPlaceOn(state,level,pos);}
+    @Override public void advanceTree(ServerLevel level,BlockPos pos,BlockState state,RandomSource random){
         if(!diamond||state.getValue(STAGE)==0){super.advanceTree(level,pos,state,random);return;}
         BlockPos soil=pos.below();BlockState original=level.getBlockState(soil);if(CalculatorConfig.flag("plants.diamondSaplingRequiresSupport",true)&&!original.is(Content.block("end_diamond_block")))return;
         level.setBlock(soil,Blocks.DIRT.defaultBlockState(),2);super.advanceTree(level,pos,state,random);

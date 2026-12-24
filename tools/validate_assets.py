@@ -47,11 +47,11 @@ for p in (A/N/'blockstates').glob('*.json'):
  walk(json.loads(p.read_text()))
 # Minecraft scans every model, including legacy models not reachable from a blockstate.
 for p in A.rglob('*'):
- if p.is_file() and not re.fullmatch(r'[a-z0-9_./-]+',str(p.relative_to(A))):invalidpaths.add(str(p.relative_to(A)))
+ if p.is_file() and not re.fullmatch(r'[a-z0-9_./-]+',p.relative_to(A).as_posix()):invalidpaths.add(p.relative_to(A).as_posix())
 for p in (A/N/'models').rglob('*.json'):
  data=json.loads(p.read_text())
  for element in data.get('elements',[]):
   for key in ['from','to']:
-   if any(v < -16 or v > 32 for v in element.get(key,[])):invalidbounds.add(str(p.relative_to(A)))
+   if any(v < -16 or v > 32 for v in element.get(key,[])):invalidbounds.add(p.relative_to(A).as_posix())
 report={'missing_models':sorted(missing),'missing_textures':sorted(missingtex),'unbound_textures':sorted(unbound),'textures_outside_atlas':sorted(unstitched),'invalid_resource_paths':sorted(invalidpaths),'invalid_model_bounds':sorted(invalidbounds),'models_visited':len(seen),'minecraft_assets_checked':bool(vanilla)}
-(R/'tools/asset_validation.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2));sys.exit(1 if missing or missingtex or unbound or unstitched or invalidpaths or invalidbounds else 0)
+(R/'tools/asset_validation.json').write_text(json.dumps(report,indent=2),newline='\n');print(json.dumps(report,indent=2));sys.exit(1 if missing or missingtex or unbound or unstitched or invalidpaths or invalidbounds else 0)

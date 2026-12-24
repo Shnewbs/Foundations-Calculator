@@ -1,7 +1,42 @@
 {
   "variants": {
-    "": {
+    "powered=false,wall=false": {
       "model": "foundations_calculator:block/gas_lantern_off"
+    },
+    "facing=east,powered=false,wall=true": {
+      "model": "foundations_calculator:block/gas_lantern_off_wall",
+      "y": 0
+    },
+    "facing=south,powered=false,wall=true": {
+      "model": "foundations_calculator:block/gas_lantern_off_wall",
+      "y": 90
+    },
+    "facing=west,powered=false,wall=true": {
+      "model": "foundations_calculator:block/gas_lantern_off_wall",
+      "y": 180
+    },
+    "facing=north,powered=false,wall=true": {
+      "model": "foundations_calculator:block/gas_lantern_off_wall",
+      "y": 270
+    },
+    "powered=true,wall=false": {
+      "model": "foundations_calculator:block/gas_lantern_on"
+    },
+    "facing=east,powered=true,wall=true": {
+      "model": "foundations_calculator:block/gas_lantern_on_wall",
+      "y": 0
+    },
+    "facing=south,powered=true,wall=true": {
+      "model": "foundations_calculator:block/gas_lantern_on_wall",
+      "y": 90
+    },
+    "facing=west,powered=true,wall=true": {
+      "model": "foundations_calculator:block/gas_lantern_on_wall",
+      "y": 180
+    },
+    "facing=north,powered=true,wall=true": {
+      "model": "foundations_calculator:block/gas_lantern_on_wall",
+      "y": 270
     }
   }
 }

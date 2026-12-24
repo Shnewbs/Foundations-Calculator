@@ -82,7 +82,7 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
     }
     public AABB itemBounds(String kind){return itemBounds.computeIfAbsent(kind,key->{State state=new State();state.kind=key;state.blockPos=BlockPos.ZERO;var bounds=new ItemMeshBounds();var pose=new PoseStack();if(key.equals("reinforced_chest")){chestPose(state,pose);chest.setupAnim(state);chest.parts.render(pose,bounds,15728880,0);}else geometry(state,pose,(part,p,texture,l,o)->part.render(p,bounds,l,o),15728880,0);return bounds.bounds();});}
     private void display(State state,PoseStack pose,SubmitNodeCollector collector,int light){
-        pose.pushPose();pose.translate(.5,.7,.5);pose.rotate(Axis.YP.rotationDegrees(-state.facing.toYRot()));pose.translate(0,0,.505);pose.scale(.008f,-.008f,.008f);Font font=Minecraft.getInstance().font;
+        pose.pushPose();pose.translate(.5,.58,.5);pose.rotate(Axis.YP.rotationDegrees(-state.facing.toYRot()));pose.translate(0,0,-.355);pose.scale(.008f,-.008f,.008f);Font font=Minecraft.getInstance().font;
         String text=EnergyDisplay.compact(state.screenEnergy)+" FE",capacity="/ "+EnergyDisplay.compact(state.screenCapacity);
         collector.submitText(pose,-font.width(text)/2f,0,net.minecraft.network.chat.Component.literal(text).getVisualOrderText(),false,Font.DisplayMode.NORMAL,light,0xff7ee3ce,0,0);
         collector.submitText(pose,-font.width(capacity)/2f,12,net.minecraft.network.chat.Component.literal(capacity).getVisualOrderText(),false,Font.DisplayMode.NORMAL,light,0xffc4d5df,0,0);pose.popPose();

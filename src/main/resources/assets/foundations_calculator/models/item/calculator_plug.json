@@ -1,5 +1,5 @@
 {
-  "parent": "foundations_calculator:block/calculator_plug",
+  "parent": "foundations_calculator:block/calculator_plug_on",
   "display": {
     "gui": {
       "rotation": [

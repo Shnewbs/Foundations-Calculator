@@ -51,6 +51,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     public ItemStack installedCalculator=ItemStack.EMPTY;
     private String activeRecipe="";
     public float lid,previousLid;
+    boolean circuitsReady;long circuitsCheckedAt=Long.MIN_VALUE;
     public long lastCrankTick=Long.MIN_VALUE;
     GreenhouseGeometry greenhouseGeometry;
     private final MachineRecipeSelection recipeSelection=new MachineRecipeSelection();
@@ -220,6 +221,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         if(k.equals("analysing_chamber")){analyse();return;}
         if(k.equals("health_processor")||k.equals("hunger_processor")){processNutrition();return;}
         if(k.equals("reinforced_furnace")){smelt();return;}
+        if(k.equals(FabricationProgram.KIND)&&FabricationProgram.tick(this))return;
         String machine=switch(k){case "atomic_calculator"->"atomic";
             case "docking_station"->switch(Content.path(inventory.getStackInSlot(20))){case "calculator"->"calculator";case "scientific_calculator"->"scientific";case "flawless_calculator"->"flawless";case "atomic_calculator"->"atomic";default->"none";};
             default->k;};
@@ -417,6 +419,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
             }
             case "weather_controller"->{if(action==10)program.putInt("Mode",(program.getInt("Mode")+1)%3);else if(action==11)program.putBoolean("Target",!program.getBoolean("Target"));else return false;progress=0;}
             case "magnetic_flux"->{if(action==10)program.putBoolean("Whitelist",!program.getBoolean("Whitelist"));else if(action==11)program.putBoolean("MatchTags",!program.getBoolean("MatchTags"));else return false;}
+            case FabricationProgram.KIND->{if(!FabricationProgram.action(this,action))return false;setChanged();syncClientState();return true;}
             default->{return false;}
         }setChanged();return true;
     }

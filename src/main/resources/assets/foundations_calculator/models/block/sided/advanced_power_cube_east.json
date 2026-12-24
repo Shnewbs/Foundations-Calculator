@@ -1,0 +1,7 @@
+{
+  "parent": "foundations_calculator:block/sided/sonarmachine_east",
+  "textures": {
+    "particle": "foundations_calculator:legacy_calculator/blocks/advancedpowercube_front_slot1",
+    "face": "foundations_calculator:legacy_calculator/blocks/advancedpowercube_side_slot1"
+  }
+}

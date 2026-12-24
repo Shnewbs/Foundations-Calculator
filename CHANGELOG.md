@@ -14,6 +14,7 @@ Release candidate (GitHub prerelease / CurseForge beta), not stable.
 ## Restored from the original 1.12.2 mod
 
 - Gas Lanterns hang on walls. Lit lanterns and working locators smoke.
+- Separators, the Reinforced Furnace, Analysing Chamber, nutrition processors and Advanced Power Cube show which sides are set to output. Separators and the furnace light up while they run.
 - Rotten Pears work as slime balls in recipes that accept the common slime ball tag.
 
 # 26.3-0.1.0-rc.3

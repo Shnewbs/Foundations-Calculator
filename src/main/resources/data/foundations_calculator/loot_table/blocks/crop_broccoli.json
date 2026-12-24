@@ -18,15 +18,13 @@
           "name": "foundations_calculator:broccoli"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:block_state_property",
-          "block": "foundations_calculator:crop_broccoli",
-          "properties": {
-            "age": "7"
-          }
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "foundations_calculator:crop_broccoli",
+        "state": {
+          "age": "7"
         }
-      ]
+      }
     }
   ]
 }

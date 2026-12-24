@@ -18,7 +18,7 @@ class ReleaseVersionsTest(unittest.TestCase):
             with self.assertRaises(ValueError): candidate_type(name)
 
     def test_rc_is_a_prerelease_on_each_target(self):
-        for prefix in ['', '26.1.2-', '26.3-']:
+        for prefix in ['', '26.1.2-', '26.3-', '26.4.1-']:
             version=prefix+'0.1.0-rc.1'
             self.assertEqual(candidate_type(version),'beta')
             self.assertEqual(candidate_stage(version),'release_candidate')

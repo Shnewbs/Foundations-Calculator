@@ -33,14 +33,16 @@ def main():
 
 **{stage} prerelease.** CurseForge category: {kind}. This is not a stable release.
 
-Fixes protection preflight for terrain tools, soil/stone conversion, energy screen
-placement, sickles, nutrition leaves and obsidian keys. Denied actions preserve
-resources; callback target/resource changes are rechecked before committing.
-Disabled nutrition, carrier items, cranking and open portable calculations obey
-live server settings. Storage menus invalidate when their selected module changes.
-Idle smelters avoid per-tick data writes; analysis and nutrition use allocation-free
-first-match family selection. Shared leaf rules and unreachable routing are cleaned up.
-Recipe costs, yields, chances, default capacities and machine scan cadence are retained.
+Jade fix: the 26.x builds failed to start the game client when Jade was installed,
+because Jade rejects a data provider that is also its tooltip provider. They are now
+separate, and release checks start the real client with the integrations loaded.
+
+Loot fix: Minecraft 26.3 renamed the loot table condition fields and silently ignores
+the old ones. Amethyst, tanzanite, pear and diamond leaves therefore always dropped leaf
+blocks and never saplings, and immature broccoli, prunae and fiddledew always dropped
+their produce. Drops now match the other versions: 5% saplings, leaf blocks only with
+shears or silk touch, and produce only from mature crops.
+Worlds made with RC1 can update directly; existing blocks and items are unchanged.
 
 Native unit tests: {audit['unit_tests']}. Server/integration, minimum-loader and
 real-client evidence is required by the publication workflows. Audit attached.

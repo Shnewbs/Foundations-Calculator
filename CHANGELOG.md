@@ -1,3 +1,12 @@
+# 26.3-0.1.0-rc.2
+
+Release candidate (GitHub prerelease / CurseForge beta), not stable.
+
+- Fix the client failing to load when Jade is installed. RC1 for 26.1.2 and 26.3 is affected; release checks now also run the real client with all matching integrations.
+- Fix loot conditions ignored since the Minecraft 26.3 loot format change: leaves drop saplings at 5% again and only drop themselves with shears or silk touch; crops only drop produce when mature. The published 26.3 RC1 is affected; 26.1.2 and 1.21.1 are not.
+- Add native regressions for all seven affected loot tables and for the operator commands and their suggestions.
+- Disable line-ending conversion so the hash-verified sources build from a default Windows clone.
+
 # 0.1.0-rc.1
 
 Release candidate (GitHub prerelease / CurseForge beta), not stable. See docs/RC1_AUDIT.md.

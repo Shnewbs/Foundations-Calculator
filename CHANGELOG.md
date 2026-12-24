@@ -1,3 +1,30 @@
+# 26.1.2-0.1.0-rc.3
+
+Release candidate (GitHub prerelease / CurseForge beta), not stable.
+
+## Fixed
+
+- The Calculator Locator stops causing nausea and blindness from stability 4, and its other random effects and items from stability 6, as in the original.
+- Fix behaviour lost to renamed Minecraft methods: installed smelting and nutrition modules work in the background again, connected glass, stone and pipes update when a neighbour changes, and machine energy, progress and lids reach clients. The published 26.1.2 RC2 is affected.
+- Fix every connected player being kicked when `/reload` adds a recipe that uses a new item tag.
+- Fix item duplication or loss when another mod moved items through two faces of one machine in a transaction that was then cancelled.
+- Fix Conductor Masts and Weather Stations vanishing while still in view.
+- Calculator Screens show storage above 2,147,483,647 FE, and `/foundations power inspect` reports a full receiver as full.
+- Greenhouses harvest torchflowers, pitcher plants and sweet berries. They were planted but never collected, which blocked the plot.
+- JEI/EMI recipe fill puts extractor ingredients in the feed slot instead of the fuel slot.
+- Recipes that name an exact item win over recipes that accept a tag, so stained-glass recipes work again.
+- Weather Station dishes point at their mast whichever way the block faces.
+- The Mods > Config screen shows readable names, and guide live values keep loading on slow or frozen servers.
+
+## Restored from the original 1.12.2 mod
+
+- Fabrication Chamber: choose the device to build, queue or repeat it, and use circuits from connected Storage Chambers. Automatic mode is unchanged.
+- Jump Module: teleports you onto the block you are looking at, up to 500 blocks away in loaded chunks, for 1,000 FE with a 50-tick cooldown. It previously only pushed you upwards. Servers get new `teleportCost`, `teleportCooldown` and `range` settings; the old `cost`, `cooldown` and `velocity` settings are no longer used.
+- Dispensers throw grenades, baby grenades, small stone and soil. The server setting that disables grenades also applies here.
+- Pear and diamond leaves stop growing at the stage that gives both products, and always give the main one. The Algorithm Assimilator gets the second product from half of its harvests.
+- Calculator Screens are thin, have no collision, fall off with their wall and drop the item that places them. Other low or narrow machines have matching outlines.
+- Use a circuit or soil on a Calculator Plug to insert it.
+
 # 26.1.2-0.1.0-rc.2
 
 Release candidate (GitHub prerelease / CurseForge beta), not stable.

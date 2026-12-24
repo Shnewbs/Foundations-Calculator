@@ -22,7 +22,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 
 /** Actual server tools, live config and events; never bundled with gameplay. */
 public final class Rc1Assertions {
-    @SuppressWarnings("unchecked") private static <T> void setting(String key,T value,Runnable task){
+    @SuppressWarnings("unchecked") static <T> void setting(String key,T value,Runnable task){
         var setting=(ModConfigSpec.ConfigValue<T>)CalculatorConfig.value(key).orElseThrow();var before=setting.get();
         try{setting.set(value);CalculatorConfig.settingsChanged();task.run();}
         finally{setting.set(before);CalculatorConfig.settingsChanged();}

@@ -1,3 +1,11 @@
+# 26.1.2-0.1.0-rc.2
+
+Release candidate (GitHub prerelease / CurseForge beta), not stable.
+
+- Fix the client failing to load when Jade is installed. RC1 for 26.1.2 and 26.3 is affected; release checks now also run the real client with all matching integrations.
+- Add native regressions for leaf and crop drops and for the operator commands and their suggestions.
+- Disable line-ending conversion so the hash-verified sources build from a default Windows clone.
+
 # 0.1.0-rc.1
 
 Release candidate (GitHub prerelease / CurseForge beta), not stable. See docs/RC1_AUDIT.md.

@@ -1,0 +1,2 @@
+# Sources are hash-verified byte for byte; never convert line endings on checkout.
+* -text

@@ -10,8 +10,8 @@ import snownee.jade.api.config.IPluginConfig;
 @WailaPlugin
 public final class JadeIntegration implements IWailaPlugin {
     public void register(IWailaCommonRegistration registration){registration.registerBlockDataProvider(Provider.INSTANCE,MachineBlockEntity.class);}
-    public void registerClient(IWailaClientRegistration registration){registration.registerBlockComponent(Provider.INSTANCE,MachineBlock.class);}
-    public enum Provider implements IServerDataProvider<BlockAccessor>,IBlockComponentProvider {
+    public void registerClient(IWailaClientRegistration registration){registration.registerBlockComponent(TooltipProvider.INSTANCE,MachineBlock.class);}
+    public enum Provider implements IServerDataProvider<BlockAccessor> {
         INSTANCE;
         public Identifier getUid(){return Content.id("machine_status");}
         public void appendServerData(CompoundTag data,BlockAccessor accessor){
@@ -21,6 +21,11 @@ public final class JadeIntegration implements IWailaPlugin {
             if(m.bulkInventory()){long count=0;for(int i=0;i<m.bulk.getSlots();i++)count+=m.bulk.count(i);n.putLong("Stored",count);}
             data.put("Foundations",n);
         }
+    }
+    /** Jade refuses to load a plugin whose data provider is also its client component provider. */
+    public enum TooltipProvider implements IBlockComponentProvider {
+        INSTANCE;
+        public Identifier getUid(){return Provider.INSTANCE.getUid();}
         public void appendTooltip(ITooltip tooltip,BlockAccessor accessor,IPluginConfig config){
             if(!CalculatorConfig.flag("compat.jade",true)||!accessor.getServerData().contains("Foundations"))return;var n=accessor.getServerData().getCompoundOrEmpty("Foundations");
             tooltip.add(Component.literal(n.getStringOr("Status","")));

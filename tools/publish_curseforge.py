@@ -30,7 +30,7 @@ def metadata(jar, audit, changelog, version):
             raise ValueError('Missing runtime validation evidence')
     else:
         reports=evidence.get('native_reports',[])
-        if target not in {'26.1.2','26.3'} or len(reports)!=2 or {r.get('integrations_enabled') for r in reports}!={False,True}:
+        if target not in {'26.1.2','26.3','26.4.1'} or len(reports)!=2 or {r.get('integrations_enabled') for r in reports}!={False,True}:
             raise ValueError('Missing matching native platform evidence')
         if evidence.get('unit_tests',0)<43 or any(not r.get('passed') or r.get('native_regression_assertions',0)<56 for r in reports):
             raise ValueError('Native platform validation incomplete')
@@ -84,7 +84,7 @@ def main():
             t = types.get(v['gameVersionTypeID'], {})
             slug = t.get('slug', '').lower()
             normalized = re.sub(r'[^a-z0-9]', '', slug + t.get('name', '').lower())
-            expected = ('minecraft' in normalized) if name in {'1.21.1','26.1.2','26.3'} else (
+            expected = ('minecraft' in normalized) if name in {'1.21.1','26.1.2','26.3','26.4.1'} else (
                 slug == 'java' if name in {'Java 21','Java 25'} else slug == 'modloader' if name == 'NeoForge' else slug == 'environment')
             if v['name'] == name and expected:
                 candidates.append(v)

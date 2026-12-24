@@ -29,6 +29,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     public final StoredEnergy energy;
     public final BulkStorage bulk;
     public final MachineOutputs outputBuffer=MachineOutputs.supports(kind())?new MachineOutputs(this):null;
+    public final com.foundations.calculator.core.MachineItemHandler.Journal itemJournal=new com.foundations.calculator.core.MachineItemHandler.Journal(this);
     public final BasicInventory inventory=new BasicInventory(SIZE){
         protected void onContentsChanged(int slot){setChanged();if(kind().equals("module_workstation"))ModuleWorkstation.changed(MachineBlockEntity.this,slot);}
         public boolean isItemValid(int slot,ItemStack stack){

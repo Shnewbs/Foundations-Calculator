@@ -39,6 +39,7 @@ public final class ContentProperties {
     }
     public static Item.Properties item(String id,Item.Properties p){
         p.setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM,com.foundations.calculator.content.Content.id(id)));
+        if(com.foundations.calculator.content.MaterialDispensing.ITEMS.contains(id))p.dispensed(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DISPENSE_BEHAVIOR,com.foundations.calculator.content.Content.id("throw_material")));
         JsonObject o=entry("items",id);
         if(o.has("stackSize"))p.stacksTo((int)number(o,"stackSize",64,1,99));
         if(o.has("durability"))p.durability((int)number(o,"durability",1,1,Integer.MAX_VALUE));

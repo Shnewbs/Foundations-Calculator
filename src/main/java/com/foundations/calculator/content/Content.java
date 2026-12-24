@@ -40,6 +40,8 @@ public final class Content {
     public static final DeferredRegister<RecipeType<?>> TYPES=DeferredRegister.create(Registries.RECIPE_TYPE,FoundationsCalculator.ID);
     public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS=DeferredRegister.create(Registries.RECIPE_SERIALIZER,FoundationsCalculator.ID);
     public static final DeferredRegister<DataComponentType<?>> COMPONENTS=DeferredRegister.create(Registries.DATA_COMPONENT_TYPE,FoundationsCalculator.ID);
+    public static final DeferredRegister<com.mojang.serialization.MapCodec<? extends net.minecraft.core.dispenser.DispenseBehavior>> DISPENSING=DeferredRegister.create(Registries.DISPENSE_BEHAVIOR_TYPE,FoundationsCalculator.ID);
+    static {DISPENSING.register("throw_material",()->MaterialDispensing.MAP_CODEC);}
     public static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(Registries.CREATIVE_MODE_TAB,FoundationsCalculator.ID);
     public static final Map<String,Supplier<? extends Block>> BLOCKS_BY_ID=new LinkedHashMap<>();
     public static final Map<String,Supplier<? extends Item>> ITEMS_BY_ID=new LinkedHashMap<>();
@@ -371,7 +373,7 @@ public final class Content {
     public static Item item(String id){var item=ITEMS_BY_ID.get(id);if(item==null)throw new IllegalArgumentException("Unknown item "+id);return item.get();}
     public static Block block(String id){return BLOCKS_BY_ID.get(id).get();}
     public static String path(ItemStack s){return BuiltInRegistries.ITEM.getKey(s.getItem()).getPath();}
-    public static void register(IEventBus bus){BLOCKS.register(bus);ITEMS.register(bus);ENTITIES.register(bus);PROJECTILES.register(bus);MENUS.register(bus);TYPES.register(bus);SERIALIZERS.register(bus);COMPONENTS.register(bus);TABS.register(bus);bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,Content::capabilities);}
+    public static void register(IEventBus bus){BLOCKS.register(bus);ITEMS.register(bus);ENTITIES.register(bus);PROJECTILES.register(bus);MENUS.register(bus);TYPES.register(bus);SERIALIZERS.register(bus);COMPONENTS.register(bus);TABS.register(bus);DISPENSING.register(bus);bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,Content::capabilities);}
     private static void capabilities(RegisterCapabilitiesEvent e){
         e.registerBlockEntity(Capabilities.Energy.BLOCK,MACHINE_ENTITY.get(),MachineBlockEntity::transactionalEnergyPort);
         e.registerBlockEntity(Capabilities.Item.BLOCK,MACHINE_ENTITY.get(),com.foundations.calculator.core.MachineItemHandler::new);

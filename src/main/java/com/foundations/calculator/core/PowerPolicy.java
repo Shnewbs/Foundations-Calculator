@@ -63,7 +63,7 @@ public final class PowerPolicy {
         return new EnergyPort() {
             public int receiveEnergy(int n, boolean simulate) { return n > 0 && canReceive() ? storage.receiveEnergy(n, simulate) : 0; }
             public int extractEnergy(int n, boolean simulate) { return n > 0 && canExtract() ? storage.extractEnergy(n, simulate) : 0; }
-            public int getEnergyStored() { return storage.getEnergyStored(); }
+            public int getEnergyStored() { return storage.getEnergyStored(); } public long storedLong(){return storage.storedLong();} public long capacityLong(){return storage.capacityLong();}
             public int getMaxEnergyStored() { return storage.getMaxEnergyStored(); }
             public boolean canReceive() { return canReceive.getAsBoolean() && storage.canReceive(); }
             public boolean canExtract() { return canExtract.getAsBoolean() && storage.canExtract(); }

@@ -1,0 +1,8 @@
+[
+  {
+    "type": "foundations_calculator:throw_material"
+  },
+  {
+    "type": "minecraft:drop_item"
+  }
+]

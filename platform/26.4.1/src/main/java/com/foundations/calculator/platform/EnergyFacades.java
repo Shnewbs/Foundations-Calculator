@@ -21,6 +21,8 @@ public final class EnergyFacades {
             }
             public int getEnergyStored(){return (int)Math.min(Integer.MAX_VALUE,handler.getAmountAsLong());}
             public int getMaxEnergyStored(){return (int)Math.min(Integer.MAX_VALUE,handler.getCapacityAsLong());}
+            public long storedLong(){return handler.getAmountAsLong();}
+            public long capacityLong(){return handler.getCapacityAsLong();}
             public boolean canReceive(){return receiveEnergy(1,true)>0;}
             public boolean canExtract(){return extractEnergy(1,true)>0;}
         };

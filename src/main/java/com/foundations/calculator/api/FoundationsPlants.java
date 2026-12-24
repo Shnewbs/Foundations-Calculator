@@ -8,6 +8,7 @@ import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.SpecialPlantable;
 
 /** Public replacement for the embedded legacy Sonar Core planting registry. */
@@ -30,16 +31,28 @@ public final class FoundationsPlants {
         }
         if(seed.getItem() instanceof BlockItem item){var state=item.getBlock().defaultBlockState();return state.canSurvive(level,pos)&&level.setBlockAndUpdate(pos,state);}return false;
     }
+    /** Vanilla plants the greenhouse accepts but which never become a fully aged CropBlock. */
+    private static boolean ripe(BlockState state){
+        if(state.getBlock() instanceof CropBlock crop)return crop.isMaxAge(state);
+        if(!external())return false;
+        return state.is(Blocks.TORCHFLOWER)||state.is(Blocks.PITCHER_CROP)&&state.getValue(PitcherCropBlock.AGE)>=PitcherCropBlock.MAX_AGE&&state.getValue(PitcherCropBlock.HALF)==net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER
+            ||state.is(Blocks.SWEET_BERRY_BUSH)&&state.getValue(SweetBerryBushBlock.AGE)>=SweetBerryBushBlock.MAX_AGE;
+    }
+    private static List<ItemStack> ripeDrops(BlockState state,ServerLevel level,BlockPos pos){
+        return state.is(Blocks.SWEET_BERRY_BUSH)?List.of(new ItemStack(Items.SWEET_BERRIES,2+level.getRandom().nextInt(2))):Block.getDrops(state,level,pos,null,null,ItemStack.EMPTY);
+    }
+    /** Berry bushes are picked, not removed; everything else is replanted from the seed slots. */
+    private static BlockState picked(BlockState state){return state.is(Blocks.SWEET_BERRY_BUSH)?state.setValue(SweetBerryBushBlock.AGE,1):Blocks.AIR.defaultBlockState();}
     public static boolean canHarvest(ServerLevel level,BlockPos pos){
         if(!level.hasChunkAt(pos))return false;
         var state=level.getBlockState(pos);
-        return state.getBlock() instanceof CropBlock crop&&crop.isMaxAge(state)||external()&&ADAPTERS.stream().anyMatch(a->a.canHarvest(level,pos));
+        return ripe(state)||external()&&ADAPTERS.stream().anyMatch(a->a.canHarvest(level,pos));
     }
     public static List<ItemStack> harvest(ServerLevel level,BlockPos pos){
         if(!level.hasChunkAt(pos))return List.of();
         var state=level.getBlockState(pos);
-        if(state.getBlock() instanceof CropBlock crop&&crop.isMaxAge(state)){
-            var drops=Block.getDrops(state,level,pos,null,null,ItemStack.EMPTY);return level.setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState())?drops:List.of();
+        if(ripe(state)){
+            var drops=ripeDrops(state,level,pos);return level.setBlockAndUpdate(pos,picked(state))?drops:List.of();
         }
         if(external())for(PlantAdapter a:ADAPTERS)if(a.canHarvest(level,pos))return a.harvest(level,pos);
         return List.of();
@@ -82,10 +95,10 @@ public final class FoundationsPlants {
     public static HarvestResult harvest(com.foundations.calculator.content.MachineBlockEntity machine,ServerLevel level,BlockPos pos) {
         if(!com.foundations.calculator.core.MachineWorldActions.loaded(level,pos))return HarvestResult.NONE;
         var before=level.getBlockState(pos);
-        if(before.getBlock() instanceof CropBlock crop&&crop.isMaxAge(before)) {
+        if(ripe(before)) {
             // Loot is retained locally until the permission-checked removal succeeds. No drops spawn on denial.
-            var drops=Block.getDrops(before,level,pos,null,null,ItemStack.EMPTY);
-            return com.foundations.calculator.core.MachineWorldActions.replace(machine,pos,before,Blocks.AIR.defaultBlockState(),
+            var drops=ripeDrops(before,level,pos);
+            return com.foundations.calculator.core.MachineWorldActions.replace(machine,pos,before,picked(before),
                 ItemStack.EMPTY,com.foundations.calculator.core.MachineWorldActions.Action.HARVEST)
                 ?new HarvestResult(true,drops):HarvestResult.NONE;
         }

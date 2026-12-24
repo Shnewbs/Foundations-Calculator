@@ -4911,11 +4911,18 @@
     "max": 2147483647
   },
   {
-    "key": "module.jump_module.cost",
-    "default": 100,
-    "description": "module / jump_module / cost",
+    "key": "module.jump_module.teleportCost",
+    "default": 1000,
+    "description": "module / jump_module / teleportCost",
     "min": 0,
     "max": 2147483647
+  },
+  {
+    "key": "module.jump_module.range",
+    "default": 500,
+    "description": "module / jump_module / range",
+    "min": 1,
+    "max": 500
   },
   {
     "key": "module.ender_pearl.cost",
@@ -4953,9 +4960,9 @@
     "max": 2147483647
   },
   {
-    "key": "module.jump_module.cooldown",
-    "default": 0,
-    "description": "module / jump_module / cooldown",
+    "key": "module.jump_module.teleportCooldown",
+    "default": 50,
+    "description": "module / jump_module / teleportCooldown",
     "min": 0,
     "max": 2147483647
   },
@@ -5637,13 +5644,6 @@
     "description": "fuel / redstone_block",
     "min": 0,
     "max": 2147483647
-  },
-  {
-    "key": "module.jump_module.velocity",
-    "default": 1.0,
-    "description": "module / jump_module / velocity",
-    "min": 0.01,
-    "max": 4.0
   },
   {
     "key": "module.ender_pearl.velocity",

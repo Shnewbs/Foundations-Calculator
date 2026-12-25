@@ -173,6 +173,22 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         public int getEnergyStored(){return (int)Math.min(Integer.MAX_VALUE,power.stored());}public int getMaxEnergyStored(){return (int)Math.min(Integer.MAX_VALUE,power.capacity());}
         public boolean canReceive(){return power.canReceive();}public boolean canExtract(){return power.canExtract();}
     };}
+    /** Pipes and hoppers insert only items the machine can use, as in the original; by hand anything still fits. */
+    private boolean usable(int slot,ItemStack stack){
+        if(level==null||level.isClientSide()||ItemStack.isSameItemSameComponents(inventory.getStackInSlot(slot),stack))return true;
+        String k=kind();
+        if(k.endsWith("extractor"))return slot==0?PlatformFuel.isFuel(stack):MachineDiagnostics.recipeIngredient(level,k,stack);
+        return switch(k){
+            case "co2_generator","gas_lantern_off"->PlatformFuel.isFuel(stack);
+            case "analysing_chamber"->Content.path(stack).startsWith("circuit_board_")&&!CircuitData.analysed(stack);
+            case "health_processor"->NutritionData.capacity(stack,"health")>0||MachineDiagnostics.recipeIngredient(level,k,stack);
+            case "hunger_processor"->NutritionData.capacity(stack,"hunger")>0||stack.has(net.minecraft.core.component.DataComponents.FOOD)||MachineDiagnostics.recipeIngredient(level,k,stack);
+            case "reinforced_furnace"->level.getServer().getRecipeManager().getRecipeFor(RecipeType.SMELTING,new SingleRecipeInput(stack),level).isPresent();
+            case "dynamic_calculator"->MachineDiagnostics.recipeIngredient(level,slot<2?"calculator":slot<4?"scientific":"atomic",stack);
+            case "atomic_multiplier"->slot>0||stack.getMaxStackSize()>=CalculatorConfig.integer("world.atomicMultiplierCopies",4)&&!stack.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,Content.id("atomic_multiplier_blacklist")));
+            default->{String family=MachineDiagnostics.family(this);yield RecipeIndex.allForMachine(level,family).isEmpty()||MachineDiagnostics.recipeIngredient(level,family,stack);}
+        };
+    }
     public ItemInventory automation(Direction face){
         ItemInventory base=bulkInventory()?bulk:inventory;
         return new ItemInventory(){
@@ -185,7 +201,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
             public ItemStack insertItem(int slot,ItemStack stack,boolean simulate){
                 if(slot>=base.getSlots()&&outputBuffer!=null)return stack;
                 boolean normal=slot<inputCount()&&(face!=Direction.DOWN||program.getIntOr("Side"+Direction.DOWN.get3DDataValue(),0)==1);
-                return itemInput(face)&&(bulkInventory()||normal||extra(slot,false))?base.insertItem(slot,stack,simulate):stack;
+                return itemInput(face)&&(bulkInventory()||normal&&usable(slot,stack)||extra(slot,false))?base.insertItem(slot,stack,simulate):stack;
             }
             public ItemStack extractItem(int slot,int count,boolean simulate){
                 if(slot>=base.getSlots()&&outputBuffer!=null)return itemOutput(face)?outputBuffer.extract(slot-base.getSlots()+6,count,simulate):ItemStack.EMPTY;
@@ -193,7 +209,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
             }
             public int getSlotLimit(int slot){return slot>=base.getSlots()&&outputBuffer!=null?64:base.getSlotLimit(slot);}
             public boolean isItemValid(int slot,ItemStack stack){return !(slot>=base.getSlots()&&outputBuffer!=null)&&itemInput(face)&&base.isItemValid(slot,stack)&&(bulkInventory()||
-                    slot<inputCount()&&(face!=Direction.DOWN||program.getIntOr("Side"+Direction.DOWN.get3DDataValue(),0)==1)||extra(slot,false));}
+                    slot<inputCount()&&(face!=Direction.DOWN||program.getIntOr("Side"+Direction.DOWN.get3DDataValue(),0)==1)&&usable(slot,stack)||extra(slot,false));}
         };
     }
     public static void tick(Level level,BlockPos pos,BlockState state,MachineBlockEntity m){

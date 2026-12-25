@@ -127,7 +127,7 @@ public final class NativePortSmoke {
         PortedFeatureAssertions.run(level,pos.offset(24,3,14),NativePortSmoke::check);
         machine.inventory.setStackInSlot(0,ItemStack.EMPTY);
         machine.inventory.setStackInSlot(2,ItemStack.EMPTY);
-        var resource=ItemResource.of(new ItemStack(Items.DIAMOND));
+        var resource=ItemResource.of(new ItemStack(Content.item("circuit_damaged_0")));
         var input=level.getCapability(Capabilities.Item.BLOCK,pos,Direction.UP);
         check(input!=null,"Real registered native item capability exists");
         machine.program.putInt("Regression",7);
@@ -150,7 +150,7 @@ public final class NativePortSmoke {
             check(input.insert(0,resource,1,transaction)==0,"A cached capability follows the changed side gate");
             transaction.commit();
         }
-        machine.inventory.setStackInSlot(14,new ItemStack(Items.DIAMOND,10));
+        machine.inventory.setStackInSlot(14,new ItemStack(Content.item("circuit_damaged_0"),10));
         var output=level.getCapability(Capabilities.Item.BLOCK,pos,Direction.DOWN);
         check(output!=null,"Native output capability exists");
         try(var transaction=Transaction.openRoot()){
@@ -179,12 +179,12 @@ public final class NativePortSmoke {
         var bulk=level.getCapability(Capabilities.Item.BLOCK,bulkPos,Direction.UP);
         check(bulk!=null,"Bulk storage exposes its native capability");
         try(var transaction=Transaction.openRoot()){
-            check(bulk.insert(0,resource,192,transaction)==192,"Bulk insertion exceeds one ordinary stack");
+            check(bulk.insert(0,ItemResource.of(new ItemStack(Items.DIAMOND)),192,transaction)==192,"Bulk insertion exceeds one ordinary stack");
             transaction.commit();
         }
         check(bulk.getAmountAsLong(0)==192&&chest.bulk.getStackInSlot(0).getCount()==64,"Native bulk count remains separate from display stacks");
         try(var transaction=Transaction.openRoot()){
-            check(bulk.extract(0,resource,64,transaction)==64,"Bulk extraction participates in a real transaction");
+            check(bulk.extract(0,ItemResource.of(new ItemStack(Items.DIAMOND)),64,transaction)==64,"Bulk extraction participates in a real transaction");
         }
         check(chest.bulk.count(0)==192,"Aborted bulk extraction restores its separate count");
         var savedChest=chest.saveWithFullMetadata(level.registryAccess());

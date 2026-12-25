@@ -34,12 +34,7 @@ def main():
 **{stage} prerelease.** CurseForge category: {kind}. This is not a stable release.
 
 Fixed:
-- Calculator Plugs ask for a stable circuit instead of "recipe inputs", and full Calculator Locators no longer claim to be generating.
-- Calculator Screens no longer open an empty menu when used.
-- Saplings use a flat inventory icon, as in the original, instead of a dark 3D one.
-- Pipes and hoppers only insert items a machine can use (recipe ingredients, fuel, food or circuits), as in the original, instead of jamming it with anything.
-- Pipes and hoppers no longer push items into Rain Sensors, Scarecrows, Weather Stations, Transmitters and Crank Handles, where they could not be taken out. Hand Cranked Generators and Creative Power Cubes lose an input slot that did nothing. Items already inside drop when the block is broken.
-- Broken machines keep their stored energy, greenhouse carbon and assimilator points on the dropped item and get them back when placed, as in the original.
+- Checking whether a machine can use an item that a pipe offers is now up to 200 times faster. The previous candidate introduced the check, and it could slow down large pipe networks, mostly at Dynamic Calculators.
 
 Existing worlds can update directly; back up first, as with any prerelease.
 

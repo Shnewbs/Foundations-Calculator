@@ -21,6 +21,7 @@ class MachineDefinitionTest {
         assertEquals(1500000000,MachineDefinition.forMachine("atomic_multiplier").capacity());
         assertEquals(350000,MachineDefinition.forMachine("advanced_greenhouse").capacity());
         assertEquals(1000,MachineDefinition.forMachine("hand_cranked_generator").capacity());
+        for(String id:new String[]{"rain_sensor","scarecrow","weather_station","transmitter","crank_handle","hand_cranked_generator","creative_power_cube"})assertEquals(0,MachineDefinition.forMachine(id).inputCount(),id);
     }
     @Test void profilesAreImmutableAndReused() {
         assertSame(MachineDefinition.forMachine("analysing_chamber"),MachineDefinition.forMachine("analysing_chamber"));

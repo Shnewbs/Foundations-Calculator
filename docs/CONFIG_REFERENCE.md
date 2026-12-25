@@ -1,12 +1,11 @@
 # Complete server configuration reference
 
-Generated from the same catalog loaded by the mod: **4,274 settings**. See [CONFIGURATION.md](../CONFIGURATION.md) for precedence, file locations, reload behavior and examples. Values shown here are shipped defaults; recipe-specific `-1` means inherit.
+Generated from the same catalog loaded by the mod: **4,282 settings**. See [CONFIGURATION.md](../CONFIGURATION.md) for precedence, file locations, reload behavior and examples. Values shown here are shipped defaults; recipe-specific `-1` means inherit.
 
 ## machines
 
 | Key | Default | Valid range | Meaning |
 |---|---|---|---|
-| `machines.crankEnergyPerUse` | `160` | 1 … 1000000 | Crank energy per use. See the category rules in CONFIGURATION.md. |
 | `machines.energyTransferPerTick` | `0` | 0 … 2147483647 | Energy transfer per tick. See the category rules in CONFIGURATION.md. |
 | `machines.processEnergyMultiplier` | `1.0` | 0.0 … 100.0 | Process energy multiplier. See the category rules in CONFIGURATION.md. |
 | `machines.processTimeMultiplier` | `1.0` | 0.01 … 100.0 | Process time multiplier. See the category rules in CONFIGURATION.md. |
@@ -1088,6 +1087,7 @@ Generated from the same catalog loaded by the mod: **4,274 settings**. See [CONF
 | `nutrition.networkMaxVisited` | `512` | 1 … 65536 | Network max visited. See the category rules in CONFIGURATION.md. |
 | `nutrition.leafYield` | `1` | 0 … 64 | Leaf yield. See the category rules in CONFIGURATION.md. |
 | `nutrition.foodSaturation` | `0.2` | 0.0 … 20.0 | Food saturation. See the category rules in CONFIGURATION.md. |
+| `nutrition.manualFoodSaturation` | `2.0` | 0.0 … 20.0 | Manual food saturation. See the category rules in CONFIGURATION.md. |
 
 ## upgrades
 
@@ -1096,8 +1096,11 @@ Generated from the same catalog loaded by the mod: **4,274 settings**. See [CONF
 | `upgrades.maxPerType` | `16` | 1 … 2147483647 | Max per type. See the category rules in CONFIGURATION.md. |
 | `upgrades.itemsPerTransfer` | `4` | 1 … 2147483647 | Items per transfer. See the category rules in CONFIGURATION.md. |
 | `upgrades.maxTransfer` | `64` | 1 … 2147483647 | Max transfer. See the category rules in CONFIGURATION.md. |
-| `upgrades.speedBonus` | `0.25` | 0.0 … 100.0 | Speed bonus. See the category rules in CONFIGURATION.md. |
-| `upgrades.energyDiscount` | `0.1` | 0.0 … 100.0 | Energy discount. See the category rules in CONFIGURATION.md. |
+| `upgrades.minimumTicks` | `4` | 1 … 2147483647 | Minimum ticks. See the category rules in CONFIGURATION.md. |
+| `upgrades.fullSpeedTicks` | `8` | 1 … 2147483647 | Full speed ticks. See the category rules in CONFIGURATION.md. |
+| `upgrades.speedTimeReduction` | `0.058823529411764705` | 0.0 … 1.0 | Speed time reduction. See the category rules in CONFIGURATION.md. |
+| `upgrades.speedEnergyIncrease` | `0.0625` | 0.0 … 100.0 | Speed energy increase. See the category rules in CONFIGURATION.md. |
+| `upgrades.energyReduction` | `0.0625` | 0.0 … 1.0 | Energy reduction. See the category rules in CONFIGURATION.md. |
 | `upgrades.allowVoid` | `true` | true / false | Allow void. See the category rules in CONFIGURATION.md. |
 
 ## generation
@@ -1110,6 +1113,7 @@ Generated from the same catalog loaded by the mod: **4,274 settings**. See [CONF
 | `generation.redstonePerTick` | `80` | 0 … 2147483647 | Redstone per tick. See the category rules in CONFIGURATION.md. |
 | `generation.glowstonePerTick` | `160` | 0 … 2147483647 | Glowstone per tick. See the category rules in CONFIGURATION.md. |
 | `generation.crankHandleCooldown` | `18` | 1 … 2147483647 | Crank handle cooldown. See the category rules in CONFIGURATION.md. |
+| `generation.crankEnergyPerPulse` | `8` | 1 … 2147483647 | Crank energy per pulse. See the category rules in CONFIGURATION.md. |
 | `generation.mastBaseWait` | `1500` | 1 … 2147483647 | Mast base wait. See the category rules in CONFIGURATION.md. |
 | `generation.mastMinWait` | `250` | 1 … 2147483647 | Mast min wait. See the category rules in CONFIGURATION.md. |
 | `generation.mastWaitReduction` | `135` | 1 … 2147483647 | Mast wait reduction. See the category rules in CONFIGURATION.md. |
@@ -1126,6 +1130,7 @@ Generated from the same catalog loaded by the mod: **4,274 settings**. See [CONF
 | `generation.locatorTimeAdvance` | `100` | 0 … 2147483647 | Locator time advance. See the category rules in CONFIGURATION.md. |
 | `generation.locatorEffectInterval` | `50` | 1 … 2147483647 | Locator effect interval. See the category rules in CONFIGURATION.md. |
 | `generation.locatorEffectDuration` | `1000` | 1 … 2147483647 | Locator effect duration. See the category rules in CONFIGURATION.md. |
+| `generation.crankHandleBreakChance` | `0.01` | 0.0 … 1.0 | Crank handle break chance. See the category rules in CONFIGURATION.md. |
 | `generation.locatorMultiplier` | `2.0` | 0.0 … 100.0 | Locator multiplier. See the category rules in CONFIGURATION.md. |
 | `generation.mastMultiplier` | `4.0` | 0.0 … 100.0 | Mast multiplier. See the category rules in CONFIGURATION.md. |
 
@@ -1211,6 +1216,8 @@ Generated from the same catalog loaded by the mod: **4,274 settings**. See [CONF
 |---|---|---|---|
 | `plants.leafMatureAge` | `2` | 1 … 4 | Leaf mature age. See the category rules in CONFIGURATION.md. |
 | `plants.leafGrowthChance` | `8` | 1 … 2147483647 | Leaf growth chance. See the category rules in CONFIGURATION.md. |
+| `plants.pearLeafGrowthChance` | `20` | 1 … 2147483647 | Pear leaf growth chance. See the category rules in CONFIGURATION.md. |
+| `plants.diamondLeafGrowthChance` | `50` | 1 … 2147483647 | Diamond leaf growth chance. See the category rules in CONFIGURATION.md. |
 | `plants.leafHarvestResetAge` | `0` | 0 … 4 | Leaf harvest reset age. See the category rules in CONFIGURATION.md. |
 | `plants.prunaeMinimumTier` | `2` | 1 … 3 | Prunae minimum tier. See the category rules in CONFIGURATION.md. |
 | `plants.fiddledewMinimumTier` | `3` | 1 … 3 | Fiddledew minimum tier. See the category rules in CONFIGURATION.md. |
@@ -3597,6 +3604,7 @@ Generated from the same catalog loaded by the mod: **4,274 settings**. See [CONF
 | `recipe.foundations_calculator:crafting/203_stable_stone_rimmed_yellow.enabled` | `true` | true / false | Enable this content/recipe. |
 | `recipe.foundations_calculator:crafting/204_stable_stone_black_rimmed_yellow.enabled` | `true` | true / false | Enable this content/recipe. |
 | `recipe.foundations_calculator:crafting/205_stable_stone_yellow.enabled` | `true` | true / false | Enable this content/recipe. |
+| `recipe.foundations_calculator:crafting/magnetic_flux.enabled` | `true` | true / false | Enable this content/recipe. |
 | `recipe.foundations_calculator:crafting/r4_atomic_terrain_module.enabled` | `true` | true / false | Enable this content/recipe. |
 | `recipe.foundations_calculator:crafting/r4_research_chamber.enabled` | `true` | true / false | Enable this content/recipe. |
 | `recipe.foundations_calculator:crafting/r4_smelting_module.enabled` | `true` | true / false | Enable this content/recipe. |

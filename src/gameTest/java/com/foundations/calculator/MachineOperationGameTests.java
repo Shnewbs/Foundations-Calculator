@@ -44,16 +44,19 @@ public final class MachineOperationGameTests {
             h.assertTrue(workstation.energy.getEnergyStored()==0,"Unpowered workstation cannot absorb energy");h.succeed();
         });
     }
-    @GameTest(template="large",timeoutTicks=280)
+    @GameTest(template="large",timeoutTicks=460)
     public static void handCrankThroughCubePowersSeparator(GameTestHelper h){
         var base=new BlockPos(7,4,8);
         var generator=place(h,base,"hand_cranked_generator");
         place(h,base.east(),"power_cube");var separator=place(h,base.east(2),"stone_separator");
         var player=h.makeMockPlayer(GameType.SURVIVAL);player.setPos(generator.getBlockPos().getCenter());
         separator.inventory.setStackInSlot(0,new ItemStack(Items.IRON_ORE));
-        for(int tick=1;tick<=30;tick++)h.runAtTickTime(tick,()->generator.getBlockState().useWithoutItem(h.getLevel(),player,
-            new BlockHitResult(generator.getBlockPos().getCenter(),Direction.UP,generator.getBlockPos(),false)));
-        h.runAtTickTime(250,()->{
+        // A handle has a small chance to break on each turn, so the test replaces it when needed.
+        for(int tick=1;tick<=300;tick++)h.runAtTickTime(tick,()->{
+            if(h.getBlockState(base.above()).isAir())h.setBlock(base.above(),Content.block("crank_handle"));
+            var handle=h.absolutePos(base.above());h.getLevel().getBlockState(handle).useWithoutItem(h.getLevel(),player,new BlockHitResult(handle.getCenter(),Direction.UP,handle,false));
+        });
+        h.runAtTickTime(440,()->{
             h.assertTrue(separator.inventory.getStackInSlot(14).is(Content.item("reinforced_iron_ingot")),"Crank -> Power Cube -> Separator must deliver usable FE");
             h.assertTrue(separator.inventory.getStackInSlot(14).getCount()==4,"Original ore recipe completes once");h.succeed();
         });

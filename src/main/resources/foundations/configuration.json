@@ -1,12 +1,5 @@
 [
   {
-    "key": "machines.crankEnergyPerUse",
-    "default": 160,
-    "description": "machines / crankEnergyPerUse",
-    "min": 1,
-    "max": 1000000
-  },
-  {
     "key": "machines.energyTransferPerTick",
     "default": 0,
     "description": "machines / energyTransferPerTick",
@@ -5121,6 +5114,27 @@
     "max": 2147483647
   },
   {
+    "key": "generation.crankEnergyPerPulse",
+    "default": 8,
+    "description": "generation / crankEnergyPerPulse",
+    "min": 1,
+    "max": 2147483647
+  },
+  {
+    "key": "upgrades.minimumTicks",
+    "default": 4,
+    "description": "upgrades / minimumTicks",
+    "min": 1,
+    "max": 2147483647
+  },
+  {
+    "key": "upgrades.fullSpeedTicks",
+    "default": 8,
+    "description": "upgrades / fullSpeedTicks",
+    "min": 1,
+    "max": 2147483647
+  },
+  {
     "key": "generation.mastBaseWait",
     "default": 1500,
     "description": "generation / mastBaseWait",
@@ -5485,6 +5499,20 @@
     "max": 2147483647
   },
   {
+    "key": "plants.pearLeafGrowthChance",
+    "default": 20,
+    "description": "plants / pearLeafGrowthChance",
+    "min": 1,
+    "max": 2147483647
+  },
+  {
+    "key": "plants.diamondLeafGrowthChance",
+    "default": 50,
+    "description": "plants / diamondLeafGrowthChance",
+    "min": 1,
+    "max": 2147483647
+  },
+  {
     "key": "plants.leafHarvestResetAge",
     "default": 0,
     "description": "plants / leafHarvestResetAge",
@@ -5674,18 +5702,39 @@
     "max": 20.0
   },
   {
-    "key": "upgrades.speedBonus",
-    "default": 0.25,
-    "description": "upgrades / speedBonus",
+    "key": "nutrition.manualFoodSaturation",
+    "default": 2.0,
+    "description": "nutrition / manualFoodSaturation",
+    "min": 0.0,
+    "max": 20.0
+  },
+  {
+    "key": "upgrades.speedTimeReduction",
+    "default": 0.058823529411764705,
+    "description": "upgrades / speedTimeReduction",
+    "min": 0.0,
+    "max": 1.0
+  },
+  {
+    "key": "upgrades.speedEnergyIncrease",
+    "default": 0.0625,
+    "description": "upgrades / speedEnergyIncrease",
     "min": 0.0,
     "max": 100.0
   },
   {
-    "key": "upgrades.energyDiscount",
-    "default": 0.1,
-    "description": "upgrades / energyDiscount",
+    "key": "upgrades.energyReduction",
+    "default": 0.0625,
+    "description": "upgrades / energyReduction",
     "min": 0.0,
-    "max": 100.0
+    "max": 1.0
+  },
+  {
+    "key": "generation.crankHandleBreakChance",
+    "default": 0.01,
+    "description": "generation / crankHandleBreakChance",
+    "min": 0.0,
+    "max": 1.0
   },
   {
     "key": "generation.locatorMultiplier",
@@ -21822,6 +21871,11 @@
     "key": "recipe.foundations_calculator:crafting/205_stable_stone_yellow.enabled",
     "default": true,
     "description": "recipe / foundations_calculator:crafting/205_stable_stone_yellow / enabled"
+  },
+  {
+    "key": "recipe.foundations_calculator:crafting/magnetic_flux.enabled",
+    "default": true,
+    "description": "recipe / foundations_calculator:crafting/magnetic_flux / enabled"
   },
   {
     "key": "recipe.foundations_calculator:crafting/r4_atomic_terrain_module.enabled",

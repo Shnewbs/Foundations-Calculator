@@ -28,11 +28,14 @@ public final class NutritionData {
         tag.putInt(type, Math.clamp(points, 0, capacity(stack, type)));
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
-    public static void restore(Player player, ItemStack stack, int limit) {
+    /** Automatic restoration by a carried Nutrition Module. */
+    public static void restore(Player player, ItemStack stack, int limit) { restore(player, stack, limit, false); }
+    /** Used by hand, a module also restores far more saturation; one that covers all missing hunger fills it completely. */
+    public static void restore(Player player, ItemStack stack, int limit, boolean manual) {
         if (player.level().isClientSide() || !player.isAlive() || !CalculatorConfig.enabled(Content.path(stack))) return;
-        int hunger = Math.min(limit, Math.min(20 - player.getFoodData().getFoodLevel(), get(stack, "hunger")));
+        int hungry = 20 - player.getFoodData().getFoodLevel(), hunger = Math.min(limit, Math.min(hungry, get(stack, "hunger")));
         if (hunger > 0) {
-            player.getFoodData().eat(hunger,(float)CalculatorConfig.decimal("nutrition.foodSaturation",0.2));
+            player.getFoodData().eat(manual && hunger == hungry ? 20 : hunger,(float)(manual ? CalculatorConfig.decimal("nutrition.manualFoodSaturation",2.0) : CalculatorConfig.decimal("nutrition.foodSaturation",0.2)));
             set(stack, "hunger", get(stack, "hunger") - hunger);
         }
         float missing = player.getMaxHealth() - player.getHealth();

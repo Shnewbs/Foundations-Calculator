@@ -24,7 +24,7 @@ import net.minecraft.world.phys.*;
 public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity,MachineRenderer.State> {
     public static final Set<String> MODELED=MachineBlock.MODELED;
     public static final class State extends BlockEntityRenderState {
-        String kind="";Direction facing=Direction.NORTH;double clock;long tick,lastCrank=Long.MIN_VALUE,screenEnergy,screenCapacity;float open,partial;int progress;BlockPos mast;
+        String kind="";Direction facing=Direction.NORTH;double clock;long tick,lastCrank=Long.MIN_VALUE,screenEnergy,screenCapacity;float open,partial;int progress,beam;BlockPos mast;
         final ItemStackRenderState input=new ItemStackRenderState();
     }
     @FunctionalInterface private interface MeshSink {void draw(ModelPart part,PoseStack pose,String texture,int light,int overlay);}
@@ -47,7 +47,7 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
     @Override public State createRenderState(){return new State();}
     @Override public void extractRenderState(MachineBlockEntity machine,State state,float partial,Vec3 camera,ModelFeatureRenderer.CrumblingOverlay breaking){
         BlockEntityRenderer.super.extractRenderState(machine,state,partial,camera,breaking);
-        state.kind=machine.kind();state.facing=machine.getBlockState().getValue(MachineBlock.FACING);state.tick=machine.getLevel().getGameTime();state.partial=partial;state.clock=(state.tick+partial)*ClientConfig.animationSpeed();state.progress=machine.progress;state.lastCrank=machine.lastCrankTick;
+        state.kind=machine.kind();state.facing=machine.getBlockState().getValue(MachineBlock.FACING);state.tick=machine.getLevel().getGameTime();state.partial=partial;state.clock=(state.tick+partial)*ClientConfig.animationSpeed();state.progress=machine.progress;state.beam=beamHeight(machine);state.lastCrank=machine.lastCrankTick;
         float open=net.minecraft.util.Mth.lerp(partial,machine.previousLid,machine.lid);state.open=1-(1-open)*(1-open)*(1-open);
         state.mast=machine.program.contains("Mast")?BlockPos.of(machine.program.getLongOr("Mast",0L)):null;state.screenEnergy=machine.program.getLongOr("ScreenEnergy",0L);state.screenCapacity=machine.program.getLongOr("ScreenCapacity",0L);
         state.input.clear();if(resolver!=null&&ClientConfig.flag(ClientConfig.DISPLAY_ITEMS)&&state.kind.endsWith("chamber"))resolver.updateForTopItem(state.input,machine.inventory.getStackInSlot(0),ItemDisplayContext.GROUND,machine.getLevel(),null,0);
@@ -76,6 +76,7 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
     public void submitGeometry(State state,PoseStack pose,SubmitNodeCollector collector,int light,int overlay){submitGeometry(state,pose,collector,light,overlay,0);}
     public void submitGeometry(State state,PoseStack pose,SubmitNodeCollector collector,int light,int overlay,int outline){
         if(state.kind.equals("reinforced_chest")){pose.pushPose();chestPose(state,pose);collector.submitModel(chest,state,pose,RenderTypes.entityCutout(texture("reinforced_chest")),light,overlay,outline,state.breakProgress);pose.popPose();return;}
+        if(state.beam>0)BeaconRenderer.submitBeaconBeam(pose,collector,Content.id("textures/legacy_calculator/blocks/locator_beam.png"),1,Math.floorMod(state.tick,40)+state.partial,0,state.beam,0xffffffff,.2f,.25f);
         if(state.kind.equals("calculator_screen_block")){display(state,pose,collector,light);return;}
         geometry(state,pose,(part,p,texture,l,o)->collector.submitModelPart(part,p,RenderTypes.entityCutout(texture(texture)),l,o,null,false,false,-1,state.breakProgress,outline),light,overlay);
         if(!state.input.isEmpty()){pose.pushPose();pose.translate(.5,.4,.5);pose.scale(.4f,.4f,.4f);pose.mulPose(Axis.YP.rotationDegrees((float)(state.clock*2)));state.input.submit(pose,collector,light,overlay,0);pose.popPose();}
@@ -90,5 +91,12 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
     public int getViewDistance(){return ClientConfig.SPEC.isLoaded()?ClientConfig.RENDER_DISTANCE.get():64;}
     /** Tall machines must stay visible when only their base section is hidden; the bounding box still culls them. */
     public boolean shouldRenderOffScreen(){return true;}
-    public AABB getRenderBoundingBox(MachineBlockEntity machine){return new AABB(machine.getBlockPos()).inflate(2,4,2);}
+    /** The original's optional beam ends at the first solid block above. */
+    private static int beamHeight(MachineBlockEntity machine){
+        if(!machine.kind().equals("calculator_locator")||!machine.getBlockState().getValue(MachineBlock.ACTIVE)||!ClientConfig.SPEC.isLoaded()||!ClientConfig.LOCATOR_BEAM.get())return 0;
+        var level=machine.getLevel();var pos=machine.getBlockPos().mutable();
+        for(int i=1;i<256;i++){pos.move(net.minecraft.core.Direction.UP);if(level.getBlockState(pos).isFaceSturdy(level,pos,net.minecraft.core.Direction.UP))return i;}
+        return 256;
+    }
+    public AABB getRenderBoundingBox(MachineBlockEntity machine){var box=new AABB(machine.getBlockPos()).inflate(2,4,2);int beam=beamHeight(machine);return beam>0?box.expandTowards(0,beam,0):box;}
 }

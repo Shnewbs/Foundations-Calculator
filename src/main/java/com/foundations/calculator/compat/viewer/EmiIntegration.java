@@ -23,7 +23,7 @@ public final class EmiIntegration implements EmiPlugin {
         Map<String,EmiRecipeCategory> categories=new HashMap<>();
         for(String family:RecipeView.families()){
             var category=new EmiRecipeCategory(Content.id(family),EmiStack.of(RecipeView.icon(family))){public Component getName(){return RecipeView.title(family);}};
-            categories.put(family,category);registry.addCategory(category);registry.addWorkstation(category,EmiStack.of(RecipeView.icon(family)));
+            categories.put(family,category);registry.addCategory(category);registry.addWorkstation(category,EmiStack.of(RecipeView.icon(family)));if(family.equals("harvest"))registry.addWorkstation(category,EmiStack.of(new net.minecraft.world.item.ItemStack(Content.item("sickle"))));
         }
         for(var recipe:RecipeView.all())registry.addRecipe(new Display(recipe,categories.get(recipe.recipe().machine())));
         registry.addRecipeHandler(Content.MENU.get(),new Handler());

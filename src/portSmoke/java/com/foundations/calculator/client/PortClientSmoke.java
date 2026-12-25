@@ -122,6 +122,16 @@ public final class PortClientSmoke {
             level.setBlockAndUpdate(ORIGIN.offset(-2,2,2),Content.block("power_cube").defaultBlockState());((MachineBlockEntity)level.getBlockEntity(ORIGIN.offset(-2,2,2))).energy.receive(20000,false);
             level.setBlockAndUpdate(ORIGIN.offset(-2,2,3),Content.block("calculator_screen_block").defaultBlockState().setValue(MachineBlock.FACING,south));
             for(int i=0;i<2;i++){var lamp=ORIGIN.offset(i*2,2,3);level.setBlockAndUpdate(lamp,Content.block("gas_lantern_off").defaultBlockState().setValue(MachineBlock.FACING,south).setValue(GasLanternBlock.WALL,true));if(i==1)((MachineBlockEntity)level.getBlockEntity(lamp)).burnTime=2000;}
+            level.setBlockAndUpdate(ORIGIN.offset(-4,3,2),Content.block("lantern").defaultBlockState());level.setBlockAndUpdate(ORIGIN.offset(4,4,2),Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(ORIGIN.offset(4,3,2),Content.block("lantern").defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING,true));
+            level.setBlockAndUpdate(ORIGIN.offset(4,2,3),Content.block("lantern").defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,south).setValue(GasLanternBlock.WALL,true));
+            // The smallest working locator, with its beam switched on.
+            com.foundations.calculator.core.ClientConfig.LOCATOR_BEAM.set(true);var core=ORIGIN.offset(-1,0,-7);
+            for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){if(dx!=0||dz!=0)level.setBlockAndUpdate(core.offset(dx,-1,dz),Content.block("stable_stone_normal").defaultBlockState());
+                if(dx!=0||dz!=0)level.setBlockAndUpdate(core.offset(dx,0,dz),Content.block(Math.max(Math.abs(dx),Math.abs(dz))==2?"stable_stone_normal":"calculator_plug").defaultBlockState());
+                if((dx!=0||dz!=0)&&level.getBlockEntity(core.offset(dx,0,dz)) instanceof MachineBlockEntity plug)plug.inventory.setStackInSlot(0,new ItemStack(Content.item("soil")));}
+            level.setBlockAndUpdate(core,Content.block("calculator_locator").defaultBlockState());var module=new ItemStack(Content.item("locator_module"));var bound=new net.minecraft.nbt.CompoundTag();com.foundations.calculator.core.UuidTags.put(bound,"Owner",player.getUUID());UtilityItems.put(module,bound);
+            ((MachineBlockEntity)level.getBlockEntity(core)).inventory.setStackInSlot(0,module);
             x=-4;for(String kind:java.util.List.of("stone_separator","algorithm_separator","reinforced_furnace","analysing_chamber","health_processor","hunger_processor","advanced_power_cube","stone_separator","reinforced_furnace")){
                 var at=ORIGIN.offset(x++,1,3);level.setBlockAndUpdate(at,Content.block(kind).defaultBlockState().setValue(MachineBlock.FACING,south));var m=(MachineBlockEntity)level.getBlockEntity(at);
                 if(x>4){m.energy.receiveEnergy(50000,false);m.inventory.setStackInSlot(0,new ItemStack(kind.equals("stone_separator")?Items.IRON_ORE:Items.RAW_IRON,64));m.program.putInt("Side"+net.minecraft.core.Direction.UP.get3DDataValue(),2);}
@@ -131,6 +141,7 @@ public final class PortClientSmoke {
         if(ticks==540){mc.player.setYRot(180);mc.player.setXRot(8);mc.setScreen(null);}
         if(ticks==600){
             require(mc.level.getBlockState(ORIGIN.offset(2,2,3)).getValue(MachineBlock.ACTIVE)&&mc.level.getBlockState(ORIGIN.offset(4,0,3)).getValue(MachineBlock.ACTIVE),"Lit lantern and stable plug reach the client");
+            require(mc.level.getBlockState(ORIGIN.offset(-1,0,-7)).getValue(MachineBlock.ACTIVE),"The locator runs and shows its beam");
             capture(mc,"09-world-models.png");
         }
         if(ticks>=620&&captures.get()==9){System.out.println("FOUNDATIONS_PORT_CLIENT_PASSED");mc.stop();}

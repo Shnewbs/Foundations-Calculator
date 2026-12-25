@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Obtaining Large Amethyst: live recipe details are available in the native or master Foundations reader.$pItem: foundations_calculator:small_amethyst$pObtaining Small Amethyst: live recipe details are available in the native or master Foundations reader.$pItem: foundations_calculator:shard_amethyst$pObtaining Shard Amethyst: live recipe details are available in the native or master Foundations reader.$pItem: foundations_calculator:large_tanzanite$pObtaining Large Tanzanite: live recipe details are available in the native or master Foundations reader."
+      "text": "Obtaining Large Amethyst: live recipe details are available in the native or master Foundations reader.$pItem: foundations_calculator:small_amethyst$pObtaining Amethyst: live recipe details are available in the native or master Foundations reader.$pItem: foundations_calculator:shard_amethyst$pObtaining Amethyst Shard: live recipe details are available in the native or master Foundations reader.$pItem: foundations_calculator:large_tanzanite$pObtaining Large Tanzanite: live recipe details are available in the native or master Foundations reader."
     }
   ],
   "extra_recipe_mappings": {

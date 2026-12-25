@@ -22,7 +22,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 public final class PortedFeatureAssertions {
     public static void run(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> assertions){
         var failed=new ArrayList<String>();BiConsumer<Boolean,String> check=(passed,message)->{if(passed)assertions.accept(true,message);else failed.add(message);};
-        wood(level,pos,check);terrain(check);leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);lantern(level,pos,check);sides(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);
+        wood(level,pos,check);terrain(check);leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);lantern(level,pos,check);sides(level,pos,check);held(level,check);tall(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);
         assertions.accept(failed.isEmpty(),"Ported features: "+String.join(" | ",failed));
         System.out.println("FOUNDATIONS_PORTED_FEATURES_PASSED");
     }
@@ -121,6 +121,27 @@ public final class PortedFeatureAssertions {
         state=level.getBlockState(at);check.accept(state.is(Content.block("lantern"))&&state.getValue(GasLanternBlock.WALL)&&state.getShape(level,at).max(Direction.Axis.X)<.4,"A Lantern placed on a wall hangs from it");
         clear(level,pos);check.accept(level.isEmptyBlock(at),"A Lantern falls with its wall");
         player.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);clear(level,at);sweep(level,new AABB(at).inflate(3));
+    }
+    private static void tall(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        BlockPos at=pos.above();for(int i=0;i<4;i++)clear(level,at.above(i));sweep(level,new AABB(at).inflate(4));
+        var player=FakePlayerFactory.get(level,new GameProfile(UUID.nameUUIDFromBytes("tall".getBytes(java.nio.charset.StandardCharsets.UTF_8)),"tall"));player.setPos(Vec3.atCenterOf(at.east(2)));
+        level.setBlockAndUpdate(at,Content.block("conductor_mast").defaultBlockState());Content.block("conductor_mast").setPlacedBy(level,at,level.getBlockState(at),player,new ItemStack(Content.item("conductor_mast")));
+        var tall=level.getBlockState(at.above());check.accept(tall.getBlock() instanceof MachineExtensionBlock&&tall.getBlock().getCloneItemStack(level,at.above(),tall).is(Content.item("conductor_mast")),"Picking the upper part of a tall machine gives the machine");
+        var mode=player.gameMode.getGameModeForPlayer();player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);player.gameMode.destroyBlock(at.above());
+        check.accept(level.isEmptyBlock(at)&&level.isEmptyBlock(at.above())&&level.getEntitiesOfClass(ItemEntity.class,new AABB(at).inflate(4)).isEmpty(),"Breaking the upper part in Creative removes the machine without drops");
+        player.setGameMode(mode);for(int i=0;i<4;i++)clear(level,at.above(i));
+        ItemStack warp=new ItemStack(Content.item("warp_module"));player.setItemInHand(InteractionHand.MAIN_HAND,warp);player.setShiftKeyDown(true);level.setBlockAndUpdate(at,Blocks.DIRT.defaultBlockState());
+        var result=warp.useOn(new net.minecraft.world.item.context.UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(at),Direction.UP,at,false)));
+        check.accept(result==net.minecraft.world.InteractionResult.FAIL&&!CircuitData.tag(warp).contains("WarpPos"),"Sneak-using a Warp Module on ordinary blocks neither binds nor warps");
+        player.setShiftKeyDown(false);player.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);clear(level,at);
+    }
+    private static void held(ServerLevel level,BiConsumer<Boolean,String> check){
+        ItemStack circuit=new ItemStack(Content.item("circuit_board_0"));String plain=circuit.getHoverName().getString();
+        net.minecraft.nbt.CompoundTag data=new net.minecraft.nbt.CompoundTag();data.putBoolean("Analysed",true);data.putInt("Stable",1);UtilityItems.put(circuit,data);check.accept(circuit.getHoverName().getString().equals(plain+"A"),"A stable analysed circuit is labelled A");
+        data=new net.minecraft.nbt.CompoundTag();data.putBoolean("Analysed",true);UtilityItems.put(circuit,data);check.accept(circuit.getHoverName().getString().equals(plain+"B"),"An unstable analysed circuit is labelled B");
+        ItemStack before=new ItemStack(Content.item("calculator")),after=before.copy();((CalculatorItem)after.getItem()).storage(after).receiveEnergy(100,false);
+        check.accept(!after.getItem().shouldCauseReequipAnimation(before,after,false)&&after.getItem().shouldCauseReequipAnimation(before,after,true),"Charging a held calculator does not replay the equip animation");
+        check.accept(level.getServer().getAdvancements().get(Content.id("flawless"))!=null,"The Flawless Calculator advancement loads");
     }
     private static void sides(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
         level.setBlockAndUpdate(pos,Content.block("reinforced_furnace").defaultBlockState());var m=(MachineBlockEntity)level.getBlockEntity(pos);

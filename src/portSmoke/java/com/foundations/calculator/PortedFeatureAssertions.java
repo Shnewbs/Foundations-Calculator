@@ -29,7 +29,7 @@ public final class PortedFeatureAssertions {
     public static void run(ServerLevel level,BlockPos origin,BiConsumer<Boolean,String> assertions){
         var pos=openSky(level,origin);
         var failed=new ArrayList<String>();BiConsumer<Boolean,String> check=(passed,message)->{if(passed)assertions.accept(true,message);else failed.add(message);};
-        wood(level,pos,check);terrain(check);leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);lantern(level,pos,check);sides(level,pos,check);held(level,check);tall(level,pos,check);screens(level,pos,check);charged(level,pos,check);automated(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);transactions(level,pos,check);snapshots(level,check);
+        wood(level,pos,check);terrain(check);leaves(level,pos,check);balance(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);lantern(level,pos,check);sides(level,pos,check);held(level,check);tall(level,pos,check);screens(level,pos,check);charged(level,pos,check);automated(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);transactions(level,pos,check);snapshots(level,check);
         assertions.accept(failed.isEmpty(),"Ported features: "+String.join(" | ",failed));
         System.out.println("FOUNDATIONS_PORTED_FEATURES_PASSED");
     }
@@ -58,7 +58,7 @@ public final class PortedFeatureAssertions {
             var state=Content.block(tree[0]).defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
             for(int age=2;age<=4;age++){var drops=MachinePrograms.harvestDrops(state.setValue(HarvestLeaves.AGE,age));
                 check.accept(has(drops,tree[1])&&has(drops,tree[2])==(age>=3),tree[0]+" stage "+age+" gives its main product, and the second from stage 3");}
-            Rc1Assertions.setting("plants.leafGrowthChance",1,()->{
+            Rc1Assertions.setting(tree[0].startsWith("pear")?"plants.pearLeafGrowthChance":"plants.diamondLeafGrowthChance",1,()->{
                 level.setBlockAndUpdate(pos,state);for(int i=0;i<12;i++)level.getBlockState(pos).randomTick(level,pos,level.getRandom());
                 check.accept(level.getBlockState(pos).is(state.getBlock())&&level.getBlockState(pos).getValue(HarvestLeaves.AGE)==3,tree[0]+" stop growing at the stage that gives both products");
             });
@@ -68,6 +68,64 @@ public final class PortedFeatureAssertions {
         for(int i=0;i<200;i++){level.setBlockAndUpdate(pos,Content.block("pear_leaves").defaultBlockState().setValue(LeavesBlock.PERSISTENT,true).setValue(HarvestLeaves.AGE,2));if(has(MachinePrograms.harvestLeaves(machine,pos),"rotten_pear"))bonus++;}
         check.accept(bonus>55&&bonus<145,"The Algorithm Assimilator gets the second product from about half its harvests, got "+bonus+"/200");
         clear(level,pos.west());clear(level,pos);
+    }
+    /** Numbers and rules taken from the 1.12.2 source. */
+    private static void balance(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        BlockPos at=pos.above();var player=FakePlayerFactory.get(level,new GameProfile(UUID.nameUUIDFromBytes("balance".getBytes(java.nio.charset.StandardCharsets.UTF_8)),"balance"));
+        Rc1Assertions.setting("plants.leafGrowthChance",1,()->{
+            var leaf=Content.block("amethyst_leaves").defaultBlockState().setValue(LeavesBlock.DISTANCE,7);level.setBlockAndUpdate(at,leaf);
+            for(Direction d:Direction.values())level.setBlockAndUpdate(at.relative(d),Blocks.STONE.defaultBlockState());
+            for(int i=0;i<8;i++)level.getBlockState(at).randomTick(level,at,level.getRandom());
+            check.accept(level.getBlockState(at).is(leaf.getBlock())&&level.getBlockState(at).getValue(HarvestLeaves.AGE)==0,"Enclosed leaves neither grow nor decay");
+            clear(level,at.above());for(int i=0;i<8;i++)level.getBlockState(at).randomTick(level,at,level.getRandom());
+            check.accept(level.getBlockState(at).is(leaf.getBlock())&&level.getBlockState(at).getValue(HarvestLeaves.AGE)==3,"Leaves with an open side ripen and do not decay");
+            for(Direction d:Direction.values())clear(level,at.relative(d));clear(level,at);
+        });
+        level.setBlockAndUpdate(at,Content.block("pear_leaves").defaultBlockState().setValue(HarvestLeaves.AGE,3));
+        level.getBlockState(at).useWithoutItem(level,player,new BlockHitResult(Vec3.atCenterOf(at),Direction.UP,at,false));
+        check.accept(level.getBlockState(at).getValue(HarvestLeaves.AGE)==3,"Fruit cannot be picked by hand");clear(level,at);
+        level.setBlockAndUpdate(at,Content.block("reinforced_furnace").defaultBlockState());var furnace=(MachineBlockEntity)level.getBlockEntity(at);
+        int[][] speeds={{0,200,1600},{1,188,1700},{8,105,2400},{15,23,3100},{16,8,3200}};
+        for(int[] row:speeds){furnace.inventory.setStackInSlot(21,row[0]==0?ItemStack.EMPTY:new ItemStack(Content.item("speed_upgrade"),row[0]));
+            check.accept(furnace.upgradeProcessTicks(200)==row[1]&&furnace.upgradeEnergyCost(1600)==row[2],row[0]+" Speed Upgrades: "+furnace.upgradeProcessTicks(200)+" ticks, "+furnace.upgradeEnergyCost(1600)+" FE");}
+        furnace.inventory.setStackInSlot(22,new ItemStack(Content.item("energy_upgrade"),16));check.accept(furnace.upgradeEnergyCost(1600)==1600,"Full Speed and Energy Upgrades cancel out");
+        furnace.inventory.setStackInSlot(21,ItemStack.EMPTY);check.accept(furnace.upgradeEnergyCost(1600)==0&&furnace.upgradeProcessTicks(3)==3,"Sixteen Energy Upgrades make processing free");furnace.inventory.setStackInSlot(22,ItemStack.EMPTY);
+        for(boolean skip:new boolean[]{false,true}){
+            clear(level,at);level.setBlockAndUpdate(at,Content.block("analysing_chamber").defaultBlockState());var chamber=(MachineBlockEntity)level.getBlockEntity(at);
+            var circuit=new ItemStack(Content.item("circuit_board_1"));var rolls=new net.minecraft.nbt.CompoundTag();rolls.putInt("Stable",1);rolls.putInt("Energy",-1);for(int i=1;i<=6;i++)rolls.putInt("Item"+i,i<=3?1:-1);
+            circuit.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(rolls));chamber.inventory.setStackInSlot(0,circuit);
+            if(skip)chamber.inventory.setStackInSlot(21,new ItemStack(Content.item("void_upgrade")));
+            for(int i=0;i<5;i++)MachineBlockEntity.tick(level,at,level.getBlockState(at),chamber);
+            var found=new ArrayList<ItemStack>();for(int i=14;i<20;i++)found.add(chamber.inventory.getStackInSlot(i));
+            check.accept(has(found,"calculator")==!skip&&has(found,"enriched_gold")==!skip&&has(found,"energy_module")&&has(found,"circuit_board_1"),"Analysing Chamber "+(skip?"with":"without")+" a Void Upgrade gave "+found);
+            if(skip){for(int i=14;i<20;i++)chamber.inventory.setStackInSlot(i,new ItemStack(Items.COBBLESTONE,64));chamber.pending.add(new ItemStack(Items.DIAMOND));MachineBlockEntity.tick(level,at,level.getBlockState(at),chamber);
+                check.accept(chamber.pending.size()==1,"The Void Upgrade never deletes an Analysing Chamber's blocked rewards");chamber.pending.clear();for(int i=0;i<25;i++)chamber.inventory.setStackInSlot(i,ItemStack.EMPTY);}
+            for(int i=0;i<25;i++)chamber.inventory.setStackInSlot(i,ItemStack.EMPTY);
+        }
+        clear(level,at);level.setBlockAndUpdate(at,Content.block("hand_cranked_generator").defaultBlockState());level.setBlockAndUpdate(at.above(),Content.block("crank_handle").defaultBlockState());
+        var generator=(MachineBlockEntity)level.getBlockEntity(at);player.setPos(Vec3.atCenterOf(at.east(2)));var hit=new BlockHitResult(Vec3.atCenterOf(at.above()),Direction.UP,at.above(),false);
+        Rc1Assertions.setting("generation.crankHandleBreakChance",0.0,()->{
+            level.getBlockState(at.above()).useWithoutItem(level,player,hit);var handle=(MachineBlockEntity)level.getBlockEntity(at.above());
+            check.accept(handle!=null&&handle.lastCrankTick==level.getGameTime()&&generator.energy.stored()==0,"Turning the handle starts one turn");
+            for(int i=1;i<=30;i++){handle.lastCrankTick=level.getGameTime()-i;MachineBlockEntity.tick(level,at,level.getBlockState(at),generator);}
+            check.accept(generator.energy.stored()==72,"One turn gives 72 FE, got "+generator.energy.stored());handle.lastCrankTick=Long.MIN_VALUE;
+        });
+        sweep(level,new AABB(at).inflate(4));Rc1Assertions.setting("generation.crankHandleBreakChance",1.0,()->level.getBlockState(at.above()).useWithoutItem(level,player,hit));
+        check.accept(level.getBlockState(at.above()).isAir()&&level.getEntitiesOfClass(ItemEntity.class,new AABB(at).inflate(4)).stream().allMatch(e->e.getItem().is(Items.STICK)&&e.getItem().getCount()==2)&&!level.getEntitiesOfClass(ItemEntity.class,new AABB(at).inflate(4)).isEmpty(),"A handle breaks into two sticks");
+        generator.energy.load(0);sweep(level,new AABB(at).inflate(4));clear(level,at.above());clear(level,at);
+        var hunger=new ItemStack(Content.item("hunger_module"));NutritionData.set(hunger,"hunger",100);player.setShiftKeyDown(false);player.getFoodData().setFoodLevel(17);player.getFoodData().setSaturation(0);
+        UtilityItems.use("hunger_module",hunger,hunger,level,player);check.accept(NutritionData.get(hunger,"hunger")==100&&player.getFoodData().getFoodLevel()==17,"A plain use only shows the points");
+        player.setShiftKeyDown(true);UtilityItems.use("hunger_module",hunger,hunger,level,player);
+        check.accept(NutritionData.get(hunger,"hunger")==97&&player.getFoodData().getFoodLevel()==20&&player.getFoodData().getSaturationLevel()==20,"Sneak-use fills hunger and saturation");
+        var both=new ItemStack(Content.item("nutrition_module"));NutritionData.set(both,"hunger",100);player.getFoodData().setFoodLevel(10);player.getFoodData().setSaturation(0);
+        UtilityItems.use("nutrition_module",both,both,level,player);check.accept(NutritionData.get(both,"hunger")==100,"A Nutrition Module only works by itself");
+        NutritionData.restore(player,both,2);check.accept(NutritionData.get(both,"hunger")==98&&player.getFoodData().getFoodLevel()==12&&player.getFoodData().getSaturationLevel()<1,"Automatic feeding keeps its small saturation");
+        player.setShiftKeyDown(false);player.getFoodData().setFoodLevel(20);
+        var axe=new ItemStack(Content.item("flawless_diamond_axe")).get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
+        check.accept(axe!=null&&axe.modifiers().stream().map(e->e.modifier().amount()).sorted().toList().equals(List.of(-3.5,5.0)),"Axes add only their material damage and swing at -3.5: "+axe);
+        var stone=new ItemStack(Content.item("stable_stone_normal"));var red=new ItemStack(Content.item("redstone_ingot"));
+        var grid=net.minecraft.world.item.crafting.CraftingInput.of(3,3,List.of(ItemStack.EMPTY,new ItemStack(Content.item("fire_diamond")),ItemStack.EMPTY,red,new ItemStack(Content.item("atomic_module")),red.copy(),stone,stone.copy(),stone.copy()));
+        check.accept(level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,grid,level).map(r->r.value().assemble(grid)).filter(s->s.is(Content.item("magnetic_flux"))).isPresent(),"Magnetic Flux can be crafted");
     }
     private static void jump(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
         var player=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"[Jump]"));var wall=pos.offset(0,0,6);

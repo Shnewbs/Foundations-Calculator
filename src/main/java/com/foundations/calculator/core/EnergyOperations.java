@@ -1,7 +1,6 @@
 package com.foundations.calculator.core;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 /** Exact decimal configuration arithmetic, bounded only by the native long store. */
 public final class EnergyOperations {
@@ -26,25 +25,26 @@ public final class EnergyOperations {
         return bounded(result);
     }
 
-    public static long discounted(long base, int upgrades, double discount) {
+    /** Speed Upgrades raise the cost and Energy Upgrades lower it, each by a share of the base cost. */
+    public static long upgraded(long base, int speed, int energy, double speedIncrease, double energyReduction) {
         if (base <= 0) return 0;
-        if (!Double.isFinite(discount) || discount < 0) throw new IllegalArgumentException("energy discount");
-        if (upgrades <= 0 || discount == 0) return base;
-        BigDecimal divisor = BigDecimal.ONE.add(BigDecimal.valueOf(discount).multiply(BigDecimal.valueOf(Math.max(0, upgrades))));
-        return bounded(BigDecimal.valueOf(base).divide(divisor, 0, RoundingMode.DOWN));
+        if (!Double.isFinite(speedIncrease) || speedIncrease < 0 || !Double.isFinite(energyReduction) || energyReduction < 0) throw new IllegalArgumentException("upgrade energy share");
+        BigDecimal factor = BigDecimal.ONE.add(BigDecimal.valueOf(speedIncrease).multiply(BigDecimal.valueOf(Math.max(0, speed))))
+            .subtract(BigDecimal.valueOf(energyReduction).multiply(BigDecimal.valueOf(Math.max(0, energy))));
+        return factor.signum() <= 0 ? 0 : bounded(BigDecimal.valueOf(base).multiply(factor));
     }
 
     /** One entry per consumer: no global key growth and no stale live settings. */
-    public static final class DiscountCache {
+    public static final class UpgradeCache {
         private boolean initialized;
-        private long base,result,discountBits;
-        private int upgrades;
-        public long apply(long base,int upgrades,double discount){
-            if(base<=0||upgrades<=0||discount==0)return discounted(base,upgrades,discount);
-            long bits=Double.doubleToLongBits(discount);
-            if(initialized&&this.base==base&&this.upgrades==upgrades&&discountBits==bits)return result;
-            long computed=discounted(base,upgrades,discount);
-            this.base=base;this.upgrades=upgrades;discountBits=bits;result=computed;initialized=true;
+        private long base,result,speedBits,energyBits;
+        private int speed,energy;
+        public long apply(long base,int speed,int energy,double speedIncrease,double energyReduction){
+            if(base<=0)return 0;
+            long a=Double.doubleToLongBits(speedIncrease),b=Double.doubleToLongBits(energyReduction);
+            if(initialized&&this.base==base&&this.speed==speed&&this.energy==energy&&speedBits==a&&energyBits==b)return result;
+            long computed=upgraded(base,speed,energy,speedIncrease,energyReduction);
+            this.base=base;this.speed=speed;this.energy=energy;speedBits=a;energyBits=b;result=computed;initialized=true;
             return computed;
         }
     }

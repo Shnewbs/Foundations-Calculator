@@ -12,7 +12,7 @@ public final class CalculatorConfig {
     private static final Map<String,ModConfigSpec.ConfigValue<?>> VALUES=new LinkedHashMap<>();
     private static final Map<String,Object> DEFAULTS=new LinkedHashMap<>();
     public static final ModConfigSpec.BooleanValue RESEARCH_RECIPES,LOCATOR_TIME,LOCATOR_EFFECTS,GRENADES;
-    public static final ModConfigSpec.IntValue SCARECROW_INTERVAL,SCARECROW_RANGE,MULTIPLIER_ENERGY,CRANK_ENERGY,TRANSFER_RATE;
+    public static final ModConfigSpec.IntValue SCARECROW_INTERVAL,SCARECROW_RANGE,MULTIPLIER_ENERGY,TRANSFER_RATE;
     public static final ModConfigSpec.DoubleValue ENERGY_MULTIPLIER,SPEED_MULTIPLIER;
     static {
         ModConfigSpec.Builder b=new ModConfigSpec.Builder();
@@ -29,7 +29,6 @@ public final class CalculatorConfig {
             }
         }catch(Exception e){throw new ExceptionInInitializerError(e);}
         SPEC=b.build();
-        CRANK_ENERGY=(ModConfigSpec.IntValue)VALUES.get("machines.crankEnergyPerUse");
         TRANSFER_RATE=(ModConfigSpec.IntValue)VALUES.get("machines.energyTransferPerTick");
         ENERGY_MULTIPLIER=(ModConfigSpec.DoubleValue)VALUES.get("machines.processEnergyMultiplier");
         SPEED_MULTIPLIER=(ModConfigSpec.DoubleValue)VALUES.get("machines.processTimeMultiplier");

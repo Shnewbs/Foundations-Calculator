@@ -19,11 +19,11 @@
       "rows": [
         [
           "Speed Upgrade",
-          "Reduces the ordinary processor duration according to the configured bonus."
+          "Each one cuts 1/17 of the processing time and adds 1/16 to the FE cost. Sixteen bring any longer process down to 8 ticks."
         ],
         [
           "Energy Upgrade",
-          "Reduces eligible process cost according to the configured discount."
+          "Each one removes 1/16 of the base FE cost. Sixteen make processing free unless Speed Upgrades are fitted."
         ],
         [
           "Transfer Upgrade",
@@ -31,7 +31,7 @@
         ],
         [
           "Void Upgrade",
-          "Explicitly discards completed overflow when enabled. This is intentionally lossy."
+          "Discards completed output that does not fit. In an Analysing Chamber it discards the two common rewards instead."
         ]
       ]
     },

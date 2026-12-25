@@ -39,9 +39,9 @@ public final class Beta1GameTests {
     }
     @GameTest(template="empty",batch="beta1") public static void longCostUpgradesMatchMenuDiagnostics(GameTestHelper h){
         furnaceSettings(()->{
-            var m=place(h,"reinforced_furnace");m.inventory.setStackInSlot(0,new ItemStack(Items.RAW_IRON));m.inventory.setStackInSlot(22,new ItemStack(Content.item("energy_upgrade"),4));m.energy.load(7_142_857_149L);
+            var m=place(h,"reinforced_furnace");m.inventory.setStackInSlot(0,new ItemStack(Items.RAW_IRON));m.inventory.setStackInSlot(22,new ItemStack(Content.item("energy_upgrade"),4));m.energy.load(7_500_000_007L);
             var p=h.makeMockPlayer(GameType.SURVIVAL);p.setPos(m.getBlockPos().getCenter());var menu=CalculatorMenu.forMachine(1,p.getInventory(),m);
-            h.assertTrue(menu.requiredEnergy()==7_142_857_142L,"Menu transmits all four long words of upgraded cost");
+            h.assertTrue(menu.requiredEnergy()==7_500_000_000L,"Menu transmits all four long words of upgraded cost");
             MachineBlockEntity.tick(h.getLevel(),m.getBlockPos(),m.getBlockState(),m);
             h.assertTrue(m.inventory.getStackInSlot(14).is(Items.IRON_INGOT)&&m.energy.stored()==7,"Upgrade math and execution agree above int range");
         });h.succeed();

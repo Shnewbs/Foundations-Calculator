@@ -105,12 +105,10 @@ public class MachineBlock extends BaseEntityBlock {
                 if(!level.mayInteract(player,pos)||!player.mayUseItemAt(pos,hit.getDirection(),player.getMainHandItem()))return InteractionResult.FAIL;
                 if(!com.foundations.calculator.core.UuidTags.has(machine.program,"Owner")){com.foundations.calculator.core.UuidTags.put(machine.program,"Owner",player.getUUID());machine.setChanged();}
                 if(machine.kind().equals("crank_handle")){
-                    if(level.getBlockEntity(pos.below()) instanceof MachineBlockEntity generator&&generator.kind().equals("hand_cranked_generator")&&(machine.lastCrankTick==Long.MIN_VALUE||level.getGameTime()-machine.lastCrankTick>=CalculatorConfig.integer("generation.crankHandleCooldown",18))){generator.energy.receiveEnergy(CalculatorConfig.CRANK_ENERGY.get(),false);machine.lastCrankTick=level.getGameTime();}
-                }else if(machine.kind().equals("hand_cranked_generator") && !player.isShiftKeyDown()){
-                    if(machine.lastCrankTick!=level.getGameTime()){
-                        machine.energy.receiveEnergy(CalculatorConfig.CRANK_ENERGY.get(),false);machine.lastCrankTick=level.getGameTime();
+                    if(level.getBlockEntity(pos.below()) instanceof MachineBlockEntity generator&&generator.kind().equals("hand_cranked_generator")&&(machine.lastCrankTick==Long.MIN_VALUE||level.getGameTime()-machine.lastCrankTick>=CalculatorConfig.integer("generation.crankHandleCooldown",18))){
+                        if(level.getRandom().nextDouble()<CalculatorConfig.decimal("generation.crankHandleBreakChance",.01)){level.destroyBlock(pos,false);popResource(level,pos,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK,2));}
+                        else machine.lastCrankTick=level.getGameTime();
                     }
-                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(String.format("%,d",machine.energy.stored())+" FE — sneak-use to open"));
                 }else if(java.util.Set.of("transmitter","scarecrow","weather_station","rain_sensor").contains(machine.kind())){
                     String message=switch(machine.kind()){case "transmitter"->"Speeds up conductor masts within 20 blocks.";case "scarecrow"->"Grows nearby plants every "+CalculatorConfig.SCARECROW_INTERVAL.get()+" ticks.";case "rain_sensor"->level.isRaining()?"Rain detected · redstone 15":"Dry · redstone 0";default->machine.program.contains("Mast")?"Linked to mast at "+net.minecraft.core.BlockPos.of(machine.program.getLongOr("Mast",0L)).toShortString():"No conductor mast within 10 blocks.";};
                     player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(message));

@@ -20,11 +20,11 @@ public final class R2GameTests {
         R6GameTests.setting("machine.reinforced_furnace.energyOverride",500,()->R6GameTests.setting("machine.reinforced_furnace.ticksOverride",20,()->{
             var m=place(h,"reinforced_furnace");m.inventory.setStackInSlot(0,new ItemStack(Items.RAW_IRON));
             m.inventory.setStackInSlot(21,new ItemStack(Content.item("speed_upgrade"),4));
-            m.inventory.setStackInSlot(22,new ItemStack(Content.item("energy_upgrade"),4));
-            int cost=m.upgradeEnergyCost(500);h.assertTrue(cost==357,"Four default Energy Upgrades reduce 500 FE to 357 FE");
-            h.assertTrue(m.upgradeProcessTicks(20)==10,"Four default Speed Upgrades reduce 20 ticks to 10");
-            h.assertTrue(MachineDiagnostics.machine(m).requiredEnergy()==357,"Furnace diagnostics report the upgraded FE cost");
-            m.energy.receiveEnergy(cost,false);for(int i=0;i<9;i++)MachineBlockEntity.tick(h.getLevel(),m.getBlockPos(),m.getBlockState(),m);
+            m.inventory.setStackInSlot(22,new ItemStack(Content.item("energy_upgrade"),8));
+            int cost=m.upgradeEnergyCost(500);h.assertTrue(cost==375,"Four Speed Upgrades add 125 FE and eight Energy Upgrades remove 250 FE from 500 FE");
+            h.assertTrue(m.upgradeProcessTicks(20)==15,"Four Speed Upgrades reduce 20 ticks to 15");
+            h.assertTrue(MachineDiagnostics.machine(m).requiredEnergy()==375,"Furnace diagnostics report the upgraded FE cost");
+            m.energy.receiveEnergy(cost,false);for(int i=0;i<14;i++)MachineBlockEntity.tick(h.getLevel(),m.getBlockPos(),m.getBlockState(),m);
             h.assertTrue(m.inventory.getStackInSlot(0).is(Items.RAW_IRON),"Furnace must not finish before the upgraded duration");
             MachineBlockEntity.tick(h.getLevel(),m.getBlockPos(),m.getBlockState(),m);
             h.assertTrue(m.inventory.getStackInSlot(14).is(Items.IRON_INGOT)&&m.energy.getEnergyStored()==0,"Furnace completes once using the upgraded duration and FE cost");
@@ -40,10 +40,10 @@ public final class R2GameTests {
             circuit.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(rolls));
             m.inventory.setStackInSlot(0,circuit);
             m.inventory.setStackInSlot(21,new ItemStack(Content.item("speed_upgrade"),4));
-            m.inventory.setStackInSlot(22,new ItemStack(Content.item("energy_upgrade"),4));
-            int cost=m.upgradeEnergyCost(100);h.assertTrue(cost==71&&m.upgradeProcessTicks(20)==10,"Analyser uses shared upgrade math");
-            h.assertTrue(MachineDiagnostics.machine(m).requiredEnergy()==71,"Analyser diagnostics report the upgraded FE cost");
-            m.energy.receiveEnergy(cost,false);for(int i=0;i<10;i++)MachineBlockEntity.tick(h.getLevel(),m.getBlockPos(),m.getBlockState(),m);
+            m.inventory.setStackInSlot(22,new ItemStack(Content.item("energy_upgrade"),8));
+            int cost=m.upgradeEnergyCost(100);h.assertTrue(cost==75&&m.upgradeProcessTicks(20)==15,"Analyser uses shared upgrade math");
+            h.assertTrue(MachineDiagnostics.machine(m).requiredEnergy()==75,"Analyser diagnostics report the upgraded FE cost");
+            m.energy.receiveEnergy(cost,false);for(int i=0;i<15;i++)MachineBlockEntity.tick(h.getLevel(),m.getBlockPos(),m.getBlockState(),m);
             h.assertTrue(m.inventory.getStackInSlot(0).isEmpty()&&m.energy.getEnergyStored()==0,"Analyser completes using upgraded duration and FE cost");
         }));h.succeed();
     }

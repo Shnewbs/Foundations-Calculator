@@ -4,7 +4,7 @@ public enum MachineStatus {
     DISABLED("Disabled by server config"), RESEARCH_READY("Research in progress"), RESEARCH_KNOWN("Sample known or no research recipe"),
     READY("Ready"), NEED_INPUT("Insert recipe inputs"), NO_RECIPE("No matching recipe"),
     NEED_POWER("Needs power"), RUNNING("Processing"), OUTPUT_BLOCKED("Outputs full"),
-    POWER_AVAILABLE("Power available"), CHARGING("Charging item"), CRANK("Use crank to generate FE"),
+    POWER_AVAILABLE("Power available"), CHARGING("Charging item"), CRANK("Turn a Crank Handle on top"),
     GENERATING("Generating FE"), NEED_FUEL("Insert fuel"), NEED_FEED("Insert extractor ingredient"),
     NEED_CALCULATOR("Insert a calculator"), NEED_FLAWLESS("Insert Flawless Calculator"),
     MODULES_READY("Ready to install modules"), NEED_MODULE("Insert a nutrition module"),

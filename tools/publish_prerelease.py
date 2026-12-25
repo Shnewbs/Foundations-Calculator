@@ -33,8 +33,16 @@ def main():
 
 **{stage} prerelease.** CurseForge category: {kind}. This is not a stable release.
 
-Fixed:
-- Checking whether a machine can use an item that a pipe offers is now up to 200 times faster. The previous candidate introduced the check, and it could slow down large pipe networks, mostly at Dynamic Calculators.
+Changed to match the original mod:
+- Magnetic Flux can be crafted: a Fire Diamond on top, a Redstone Ingot, an Atomic Module and a Redstone Ingot in the middle, and three Stable Stone below. This is the recipe the original left disabled, with an Atomic Module in place of an item from another mod.
+- Speed and Energy Upgrades use the original formulas. Each Speed Upgrade cuts 1/17 of the processing time and adds 1/16 to the energy cost; sixteen finish in 8 ticks. Each Energy Upgrade removes 1/16 of the energy cost; sixteen make processing free.
+- Hand Cranked Generators need a Crank Handle on top, and using the generator opens its screen. One turn gives 72 FE over 18 ticks instead of 160 at once, and the handle has a 1% chance per turn to break into two sticks.
+- Amethyst, Tanzanite, Pear and Diamond leaves no longer decay, and only ripen with at least one side open to the air. Pear leaves ripen 2.5 times slower than before and Diamond leaves about 6 times slower.
+- Pears and diamonds can no longer be picked from leaves by hand. Use a Sickle or an Algorithm Assimilator.
+- Health and Hunger Modules restore on sneak-use, and a plain use shows the stored points. Used by hand, the Hunger Module also restores saturation. Nutrition Modules only work by themselves while carried.
+- A Void Upgrade in an Analysing Chamber discards the two common rewards, and no longer deletes blocked rewards or the circuit.
+- Axes use the original damage and attack speed, so they hit more weakly and more slowly.
+- The settings `machines.crankEnergyPerUse`, `upgrades.speedBonus` and `upgrades.energyDiscount` are replaced by `generation.crankEnergyPerPulse`, `upgrades.speedTimeReduction`, `upgrades.speedEnergyIncrease` and `upgrades.energyReduction`. Servers that changed the old ones need to set the new ones.
 
 Existing worlds can update directly; back up first, as with any prerelease.
 

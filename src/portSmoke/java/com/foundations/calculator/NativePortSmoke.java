@@ -107,8 +107,8 @@ public final class NativePortSmoke {
             check(!net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(shape,expected,net.minecraft.world.phys.shapes.BooleanOp.NOT_SAME),"Cached pipe mask retains exactly the original geometry");
         }
         var m=place(level,pos,"extraction_chamber");m.inventory.setStackInSlot(21,new ItemStack(Content.item("energy_upgrade"),4));
-        check(m.upgradeEnergyCost(500)==357&&m.upgradeEnergyCost(500)==357,"Repeated machine discount preserves exact arithmetic");
-        m.inventory.getStackInSlot(21).setCount(8);check(m.upgradeEnergyCost(500)==277,"In-place upgrade stack mutations invalidate the numeric cache");
+        check(m.upgradeEnergyCost(500)==375&&m.upgradeEnergyCost(500)==375,"Repeated machine discount preserves exact arithmetic");
+        m.inventory.getStackInSlot(21).setCount(8);check(m.upgradeEnergyCost(500)==250,"In-place upgrade stack mutations invalidate the numeric cache");
         var kind=m.kind();m.setBlockState(m.getBlockState().setValue(com.foundations.calculator.content.MachineBlock.ACTIVE,true));check(kind==m.kind(),"Active state does not repeat the machine registry lookup");
     }
     @SubscribeEvent public static void started(ServerStartedEvent event){

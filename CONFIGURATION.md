@@ -29,7 +29,7 @@ A capacity reduction never deletes previously stored FE or bulk items. Over-capa
 1. A datapack/KubeJS/CraftTweaker recipe supplies inputs, outputs, FE, ticks, chances and optional research group.
 2. `recipe."namespace:path".enabled` can disable that shipped ID. A nonnegative `energyOverride` or positive `ticksOverride` replaces its base field. `chanceMultiplier` multiplies each output chance and clamps it to 0–1.
 3. An applicable `machine.<id>.energyOverride`/`ticksOverride` replaces the resulting base. Global `machines.processEnergyMultiplier`/`processTimeMultiplier` and machine multipliers apply next.
-4. Supported machine upgrades apply their configured speed bonus/energy discount. Duration is at least one tick and integer FE costs are rounded down.
+4. Supported machine upgrades apply their configured shares of the base time and cost: Speed Upgrades cut time and raise the cost, Energy Upgrades lower the cost. Upgraded duration does not go below `upgrades.minimumTicks`, sixteen Speed Upgrades use `upgrades.fullSpeedTicks`, and integer FE costs are rounded down.
 
 Portable calculator recipes are immediate; their time fields do not delay the Calculate button. Portable calculation has a one-FE base floor unless an explicit per-recipe zero override or global zero multiplier removes it. Docking has a ten-FE base floor. Energy upgrade discounts and zero costs can make processing free. Analyser reward recipes use `energy` as **FE awarded**, while the analysing chamber’s own profile controls the cost/duration of analysing one board. Study recipes use their own `energy`/`ticks` and the research-chamber profile. Turning `research.consumeEnergy` off makes study free.
 
@@ -39,14 +39,14 @@ Values, ingredients/results, furnace cooking time/experience, loot tables, tags,
 
 | Section | Controls |
 |---|---|
-| `machines` | Global FE/time scaling, global transfer override, crank output, scarecrow interval/range, grenade switch and locator effects |
+| `machines` | Global FE/time scaling, global transfer override, scarecrow interval/range, grenade switch and locator effects |
 | `machine.<id>` | Each of 45 machines: operation toggle, energy capacity/transfer/charging, face automation, energy directions and default redstone; cost/time/progress knobs where that machine actually uses them |
 | `content.<id>.enabled` | All 303 content entries: prevent normal item use, attacks, placement, recipe inputs/outputs and applicable machine operation. Does not erase world blocks, registry IDs, creative entries or existing loot. |
 | `recipe.<id>` | All 910 shipped recipes: enable switch; all 699 process recipes also have FE/time/chance overrides. Nutrient recipes use `value` as points and analysis families use `value` as their roll. |
 | `module` | Capacities, smelting time/cost/background processing, terrain replacement/drop requirements, warp restrictions/cost/cooldown, jump and projectile costs/velocity/cooldowns, maximum installed modules |
 | `nutrition` | Module capacities, restore intervals/limits, food saturation, transfer, network interval/size and leaf yields |
 | `upgrades` / `automation` | Upgrade count/scaling, export rates, void switch, cube balancing, explicit-side battery/upgrade access |
-| `generation` | Extractor capacity/points/generation, crank timing, mast wait/burst/power/range, station bonus, locator size/stability/effects/generation |
+| `generation` | Extractor capacity/points/generation, crank output/timing/handle breaking, mast wait/burst/power/range, station bonus, locator size/stability/effects/generation |
 | `greenhouse` | Build/demolish/plant/replant/water/farmland switches and costs; CO₂ production/consumption/fuel; growth bands; scan/plant intervals; maximum Flawless length and generic plants |
 | `world` | Weather cost/duration/cooldown, magnet radius/speed, assimilator scans, multiplier cost/time/count/blacklist data, dynamic structure/rate, explosion effects, lightning visuals and chest sounds |
 | `plants` | Leaf maturity/growth/reset, greenhouse minimum crop tiers, diamond sapling support/consumption |

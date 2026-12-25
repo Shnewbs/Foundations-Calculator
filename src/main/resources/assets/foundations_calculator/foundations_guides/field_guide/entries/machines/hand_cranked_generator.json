@@ -27,7 +27,7 @@
       "type": "steps",
       "rows": [
         [
-          "Place the generator and use its crank interaction."
+          "Place the generator, put a Crank Handle on top and turn the handle."
         ],
         [
           "Connect a permitted energy output to your first buffer or machine."
@@ -43,7 +43,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A large late-game recipe can require far more FE than repeated cranking is convenient for. The server can change energy per use."
+      "text": "A large late-game recipe can require far more FE than repeated cranking is convenient for. One turn gives 72 FE by default. The handle has a 1% chance per turn to break into two sticks."
     },
     {
       "type": "paragraph",

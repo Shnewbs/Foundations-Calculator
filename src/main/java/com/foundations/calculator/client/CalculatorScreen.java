@@ -162,7 +162,7 @@ public final class CalculatorScreen extends AbstractContainerScreen<CalculatorMe
             return menu.machine.chargesItems()?"Charge a calculator or energy item here.":"Power: redstone (1,000 FE), coal/charcoal (500 FE), their blocks, or a charged energy item.";
         }
         if(MachineProfiles.storage(menu.kind)&&slot==0)return "Discharge: redstone (1,000 FE), coal/charcoal (500 FE), their blocks, or a charged energy item.";
-        if(slot>=21&&slot<25&&menu.machine!=null&&menu.machine.supportsUpgrades())return "Upgrade slot: Speed shortens processing time; Energy lowers FE per cycle; Transfer exports output items; Void discards output only when normal output remains blocked.";
+        if(slot>=21&&slot<25&&menu.machine!=null&&menu.machine.supportsUpgrades())return "Upgrade slot: Speed shortens processing time but uses more FE; Energy lowers FE per cycle; Transfer exports output items; Void discards blocked output, or the two common rewards in an Analysing Chamber.";
         if(menu.kind.endsWith("greenhouse")&&slot<14){if(!menu.kind.equals("flawless_greenhouse")&&slot<4)return new String[]{"Building material: logs","Building material: wooden stairs","Building material: glass","Building material: planks"}[slot];return "Seeds supported by this greenhouse tier.";}
         if(menu.kind.endsWith("extractor")&&slot<2)return slot==0?"Furnace fuel, such as coal.":"Extractor ingredient: starch food, redstone, or glowstone for this machine.";
         return "";

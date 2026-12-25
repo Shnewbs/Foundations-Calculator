@@ -1,3 +1,11 @@
+# 26.1.2-0.1.0-rc.6
+
+Release candidate (GitHub prerelease / CurseForge beta), not stable.
+
+## Fixed
+
+- Checking whether a machine can use an item that a pipe offers is now up to 200 times faster. The previous candidate introduced the check, and it could slow down large pipe networks, mostly at Dynamic Calculators.
+
 # 26.1.2-0.1.0-rc.5
 
 Release candidate (GitHub prerelease / CurseForge beta), not stable.

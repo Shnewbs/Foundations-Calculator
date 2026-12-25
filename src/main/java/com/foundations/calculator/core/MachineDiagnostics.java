@@ -18,7 +18,7 @@ public final class MachineDiagnostics {
     private static Snapshot power(MachineStatus running,long required,long available){return new Snapshot(available<required?NEED_POWER:running,required);}
     public static String family(String kind){return switch(kind){case "atomic_calculator"->"atomic";case "scientific_calculator"->"scientific";case "flawless_calculator"->"flawless";default->kind;};}
     public static String family(MachineBlockEntity m){return m.kind().equals("docking_station")?family(Content.path(m.inventory.getStackInSlot(20))):family(m.kind());}
-    public static boolean recipeIngredient(Level level,String family,ItemStack stack){return level!=null&&RecipeIndex.allForMachine(level,family).stream().anyMatch(r->r.value().inputs().stream().anyMatch(i->i.test(stack)));}
+    public static boolean recipeIngredient(Level level,String family,ItemStack stack){return level!=null&&RecipeIndex.ingredient(level,family,stack);}
     public static long cost(RecipeHolder<ProcessRecipe> recipe,MachineBlockEntity m){
         long base=CalculatorConfig.energyLong(m.kind(),RecipePolicies.energy(recipe,m.kind().equals("docking_station")?10:0));
         return m.upgradeEnergyCost(base);

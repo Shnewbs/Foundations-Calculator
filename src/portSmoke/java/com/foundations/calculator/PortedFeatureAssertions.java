@@ -167,6 +167,15 @@ public final class PortedFeatureAssertions {
             var kept=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(at).inflate(4)).stream().map(net.minecraft.world.entity.item.ItemEntity::getItem).filter(s->s.is(Content.item(kind))).findFirst().orElse(ItemStack.EMPTY).copy();
             level.setBlockAndUpdate(at,Content.block(kind).defaultBlockState());Content.block(kind).setPlacedBy(level,at,level.getBlockState(at),player,kept);var placed=(MachineBlockEntity)level.getBlockEntity(at);
             check.accept(kind.equals("basic_greenhouse")?placed.program.getIntOr("Carbon",0)==777:placed.program.getIntOr("health",0)==55&&placed.program.getIntOr("hunger",0)==66,kind+" keeps its stored carbon or points");
+            if(kind.equals("basic_greenhouse")){
+                clear(level,at);level.setBlockAndUpdate(at,Content.block(kind).defaultBlockState());var full=(MachineBlockEntity)level.getBlockEntity(at);full.program.putInt("Carbon",888);full.energy.load(4000);
+                player.setPos(Vec3.atCenterOf(at.east(2)));player.getInventory().clearContent();player.setShiftKeyDown(true);
+                WrenchActions.use(new net.minecraft.world.item.context.UseOnContext(level,player,net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Content.item("wrench")),new BlockHitResult(Vec3.atCenterOf(at),Direction.UP,at,false)));player.setShiftKeyDown(false);
+                ItemStack packed=ItemStack.EMPTY;for(int i=0;i<36;i++)if(player.getInventory().getItem(i).is(Content.item(kind)))packed=player.getInventory().getItem(i).copy();
+                level.setBlockAndUpdate(at.below(),Blocks.STONE.defaultBlockState());
+                ((net.minecraft.world.item.BlockItem)packed.getItem()).place(new net.minecraft.world.item.context.BlockPlaceContext(level,player,net.minecraft.world.InteractionHand.MAIN_HAND,packed,new BlockHitResult(Vec3.atBottomCenterOf(at),Direction.UP,at.below(),false)));
+                check.accept(level.getBlockEntity(at) instanceof MachineBlockEntity again&&again.program.getIntOr("Carbon",0)==888&&again.energy.stored()==4000,"A wrench-packed greenhouse keeps its carbon and energy");clear(level,at.below());player.getInventory().clearContent();
+            }
         }
         clear(level,at);sweep(level,new AABB(at).inflate(4));
     }

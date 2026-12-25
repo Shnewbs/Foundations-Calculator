@@ -6,6 +6,7 @@ Release candidate (GitHub prerelease / CurseForge beta), not stable.
 
 - Calculator Plugs ask for a stable circuit instead of "recipe inputs", and full Calculator Locators no longer claim to be generating.
 - Calculator Screens no longer open an empty menu when used.
+- Saplings use a flat inventory icon, as in the original, instead of a dark 3D one.
 
 # 0.1.0-rc.3
 

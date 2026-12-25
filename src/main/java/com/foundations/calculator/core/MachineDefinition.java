@@ -17,6 +17,7 @@ public record MachineDefinition(int inputCount, boolean outputs, boolean battery
     private static final Set<String> GENERATORS = Set.of("hand_cranked_generator","creative_power_cube","calculator_locator","conductor_mast","analysing_chamber","starch_extractor","redstone_extractor","glowstone_extractor");
     private static final Map<String, Integer> INPUTS = Map.ofEntries(
         Map.entry("weather_controller",0),Map.entry("calculator_screen_block",0),Map.entry("stone_assimilator",0),
+        Map.entry("rain_sensor",0),Map.entry("scarecrow",0),Map.entry("weather_station",0),Map.entry("transmitter",0),Map.entry("crank_handle",0),Map.entry("hand_cranked_generator",0),Map.entry("creative_power_cube",0),
         Map.entry("module_workstation",16),Map.entry("basic_greenhouse",14),Map.entry("advanced_greenhouse",14),Map.entry("flawless_greenhouse",14),
         Map.entry("magnetic_flux",8),Map.entry("atomic_multiplier",8),Map.entry("dynamic_calculator",7),Map.entry("atomic_calculator",3),
         Map.entry("docking_station",4),Map.entry("fabrication_chamber",14),Map.entry("reinforced_chest",14),Map.entry("storage_chamber",14),

@@ -60,10 +60,11 @@ public final class MachineDiagnostics {
         }
         if(kind.equals("stone_assimilator")||kind.equals("algorithm_assimilator"))return state(CHECK_TREE);
         if(kind.equals("calculator_screen_block"))return state(ENERGY_DISPLAY);
+        if(kind.equals("calculator_plug"))return state(CircuitData.stable(m.inventory.getStackInSlot(0))?STABILISING:NEED_STABLE);
         if(kind.equals("calculator_locator")){
             if(m.program.getInt("Size")==0)return state(INCOMPLETE);
             var tag=CircuitData.tag(m.inventory.getStackInSlot(0));if(!tag.hasUUID("Owner"))return state(NEED_LOCATOR);
-            return state(m.program.getInt("Stability")<CalculatorConfig.integer("generation.locatorStableThreshold",7)&&level.getPlayerByUUID(tag.getUUID("Owner"))==null?NEED_OWNER:GENERATING);
+            return state(m.program.getInt("Stability")<CalculatorConfig.integer("generation.locatorStableThreshold",7)&&level.getPlayerByUUID(tag.getUUID("Owner"))==null?NEED_OWNER:energy>=m.energy.capacity()?POWER_AVAILABLE:GENERATING);
         }
         if(kind.equals("conductor_mast")&&m.inventory.getStackInSlot(0).isEmpty())return state(m.program.getInt("StrikeTicks")>0?GENERATING:WAITING_LIGHTNING);
         if(kind.equals("hand_cranked_generator")||MachineProfiles.storage(kind)||kind.equals("creative_power_cube")){

@@ -22,7 +22,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 public final class PortedFeatureAssertions {
     public static void run(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> assertions){
         var failed=new ArrayList<String>();BiConsumer<Boolean,String> check=(passed,message)->{if(passed)assertions.accept(true,message);else failed.add(message);};
-        wood(level,pos,check);terrain(check);leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);lantern(level,pos,check);sides(level,pos,check);held(level,check);tall(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);
+        wood(level,pos,check);terrain(check);leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);lantern(level,pos,check);sides(level,pos,check);held(level,check);tall(level,pos,check);screens(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);
         assertions.accept(failed.isEmpty(),"Ported features: "+String.join(" | ",failed));
         System.out.println("FOUNDATIONS_PORTED_FEATURES_PASSED");
     }
@@ -121,6 +121,15 @@ public final class PortedFeatureAssertions {
         state=level.getBlockState(at);check.accept(state.is(Content.block("lantern"))&&state.getValue(GasLanternBlock.WALL)&&state.getShape(level,at).max(Direction.Axis.X)<.4,"A Lantern placed on a wall hangs from it");
         clear(level,pos);check.accept(level.isEmptyBlock(at),"A Lantern falls with its wall");
         player.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);clear(level,at);sweep(level,new AABB(at).inflate(3));
+    }
+    private static void screens(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        BlockPos at=pos.above();clear(level,at);var player=FakePlayerFactory.get(level,new GameProfile(UUID.nameUUIDFromBytes("screens".getBytes(java.nio.charset.StandardCharsets.UTF_8)),"screens"));
+        level.setBlockAndUpdate(at,Content.block("calculator_plug").defaultBlockState());var plug=(MachineBlockEntity)level.getBlockEntity(at);
+        check.accept(MachineDiagnostics.machine(plug).status()==MachineStatus.NEED_STABLE,"An empty plug asks for a stable circuit");
+        plug.inventory.setStackInSlot(0,new ItemStack(Content.item("soil")));check.accept(MachineDiagnostics.machine(plug).status()==MachineStatus.STABILISING,"A filled plug reports that it works");
+        clear(level,at);level.setBlockAndUpdate(at.west(),Content.block("power_cube").defaultBlockState());level.setBlockAndUpdate(at,Content.block("calculator_screen_block").defaultBlockState().setValue(MachineBlock.FACING,Direction.EAST));
+        check.accept(level.getBlockState(at).useWithoutItem(level,player,new BlockHitResult(Vec3.atCenterOf(at),Direction.EAST,at,false))==net.minecraft.world.InteractionResult.PASS,"Calculator Screens open no menu");
+        clear(level,at);clear(level,at.west());sweep(level,new AABB(at).inflate(4));
     }
     private static void tall(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
         BlockPos at=pos.above();for(int i=0;i<4;i++)clear(level,at.above(i));sweep(level,new AABB(at).inflate(4));

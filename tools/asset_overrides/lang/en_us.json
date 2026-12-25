@@ -5,6 +5,8 @@
   "advancements.foundations_calculator.scientific.description": "Obtain a Scientific Calculator to expand your recipe options.",
   "advancements.foundations_calculator.atomic.title": "Atomic Precision",
   "advancements.foundations_calculator.atomic.description": "Obtain an Atomic Calculator for advanced calculations.",
+  "advancements.foundations_calculator.flawless.title": "Flawless Crafting",
+  "advancements.foundations_calculator.flawless.description": "Obtain a Flawless Calculator and install modules in it.",
   "advancements.foundations_calculator.processing.title": "Powering Production",
   "advancements.foundations_calculator.processing.description": "Obtain a Processing Chamber and connect a power source.",
   "advancements.foundations_calculator.research.title": "Knowledge Is Power",
@@ -75,5 +77,6 @@
   "item.foundations_calculator.crop_prunae": "Prunae Plant",
   "item.foundations_calculator.crop_fiddledew": "Fiddledew Plant",
   "item.foundations_calculator.reinforced_stone_brick": "Reinforced Stone Bricks",
-  "item.foundations_calculator.reinforced_dirt_brick": "Reinforced Dirt Bricks"
+  "item.foundations_calculator.reinforced_dirt_brick": "Reinforced Dirt Bricks",
+  "block.foundations_calculator.machine_extension": "Machine Section"
 }

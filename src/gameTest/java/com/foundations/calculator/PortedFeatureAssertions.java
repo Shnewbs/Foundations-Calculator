@@ -22,7 +22,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 public final class PortedFeatureAssertions {
     public static void run(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> assertions){
         var failed=new ArrayList<String>();BiConsumer<Boolean,String> check=(passed,message)->{if(passed)assertions.accept(true,message);else failed.add(message);};
-        wood(level,pos,check);terrain(check);leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);lantern(level,pos,check);sides(level,pos,check);held(level,check);tall(level,pos,check);screens(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);
+        wood(level,pos,check);terrain(check);leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);lantern(level,pos,check);sides(level,pos,check);held(level,check);tall(level,pos,check);screens(level,pos,check);charged(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);
         assertions.accept(failed.isEmpty(),"Ported features: "+String.join(" | ",failed));
         System.out.println("FOUNDATIONS_PORTED_FEATURES_PASSED");
     }
@@ -130,6 +130,17 @@ public final class PortedFeatureAssertions {
         clear(level,at);level.setBlockAndUpdate(at.west(),Content.block("power_cube").defaultBlockState());level.setBlockAndUpdate(at,Content.block("calculator_screen_block").defaultBlockState().setValue(MachineBlock.FACING,Direction.EAST));
         check.accept(level.getBlockState(at).useWithoutItem(level,player,new BlockHitResult(Vec3.atCenterOf(at),Direction.EAST,at,false))==net.minecraft.world.InteractionResult.PASS,"Calculator Screens open no menu");
         clear(level,at);clear(level,at.west());sweep(level,new AABB(at).inflate(4));
+    }
+    private static void charged(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        BlockPos at=pos.above();clear(level,at);sweep(level,new AABB(at).inflate(4));var player=FakePlayerFactory.get(level,new GameProfile(UUID.nameUUIDFromBytes("charged".getBytes(java.nio.charset.StandardCharsets.UTF_8)),"charged"));
+        level.setBlockAndUpdate(at,Content.block("power_cube").defaultBlockState());((MachineBlockEntity)level.getBlockEntity(at)).energy.load(4321);level.destroyBlock(at,true);
+        var dropped=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(at).inflate(4)).stream().map(net.minecraft.world.entity.item.ItemEntity::getItem).filter(s->s.is(Content.item("power_cube"))).findFirst().orElse(ItemStack.EMPTY).copy();
+        check.accept(Long.valueOf(4321).equals(dropped.get(Content.ENERGY_LONG.get())),"A broken machine keeps its energy on the item");
+        level.setBlockAndUpdate(at,Content.block("power_cube").defaultBlockState());Content.block("power_cube").setPlacedBy(level,at,level.getBlockState(at),player,dropped);
+        check.accept(((MachineBlockEntity)level.getBlockEntity(at)).energy.stored()==4321,"A placed machine takes its energy back");
+        ((MachineBlockEntity)level.getBlockEntity(at)).energy.load(0);sweep(level,new AABB(at).inflate(4));level.destroyBlock(at,true);
+        check.accept(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(at).inflate(4)).stream().noneMatch(e->e.getItem().has(Content.ENERGY_LONG.get())),"Empty machines still stack");
+        clear(level,at);sweep(level,new AABB(at).inflate(4));
     }
     private static void tall(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
         BlockPos at=pos.above();for(int i=0;i<4;i++)clear(level,at.above(i));sweep(level,new AABB(at).inflate(4));

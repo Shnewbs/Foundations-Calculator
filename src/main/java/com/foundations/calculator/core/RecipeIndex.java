@@ -14,7 +14,8 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 @EventBusSubscriber(modid=FoundationsCalculator.ID)
 public final class RecipeIndex {
     private record Index(Map<String,List<RecipeHolder<ProcessRecipe>>> families,
-                         List<RecipeHolder<ProcessRecipe>> all) {}
+                         List<RecipeHolder<ProcessRecipe>> all,
+                         Map<String,Map<net.minecraft.world.item.Item,Boolean>> ingredients) {}
     private static final Map<RecipeManager,Index> CACHE = new WeakHashMap<>();
     private static volatile long revision;
     public static long revision() { return revision; }
@@ -52,11 +53,22 @@ public final class RecipeIndex {
             Map<String,List<RecipeHolder<ProcessRecipe>>> families = new HashMap<>();
             for (var recipe : all) families.computeIfAbsent(recipe.value().machine(), k -> new ArrayList<>()).add(recipe);
             families.replaceAll((key,recipes) -> List.copyOf(recipes));
-            return new Index(Map.copyOf(families),all);
+            return new Index(Map.copyOf(families),all,new HashMap<>());
         });
     }
     public static synchronized List<RecipeHolder<ProcessRecipe>> allForMachine(Level level,String machine) {
         return index(level).families().getOrDefault(machine,List.of());
+    }
+    /** Pipes may ask this for every item they carry, so plain items are answered once per recipe load. */
+    public static synchronized boolean ingredient(Level level,String machine,net.minecraft.world.item.ItemStack stack) {
+        var index=index(level);var recipes=index.families().getOrDefault(machine,List.of());
+        if(recipes.isEmpty())return false;
+        if(!stack.isComponentsPatchEmpty())return accepts(recipes,stack);
+        return index.ingredients().computeIfAbsent(machine,k->new IdentityHashMap<>()).computeIfAbsent(stack.getItem(),k->accepts(recipes,stack));
+    }
+    private static boolean accepts(List<RecipeHolder<ProcessRecipe>> recipes,net.minecraft.world.item.ItemStack stack) {
+        for(var recipe:recipes)for(var input:recipe.value().inputs())if(input.test(stack))return true;
+        return false;
     }
     public static synchronized List<RecipeHolder<ProcessRecipe>> all(Level level) { return index(level).all(); }
     public static synchronized void clear() { CACHE.clear(); revision++; }

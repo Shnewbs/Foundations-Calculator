@@ -1,4 +1,4 @@
-> Current release candidate for Minecraft 1.21.1: **0.1.0-rc.4**. See [the changelog](CHANGELOG.md).
+> Current release candidate for Minecraft 1.21.1: **0.1.0-rc.5**. See [the changelog](CHANGELOG.md).
 
 > Published release candidates for Minecraft 1.21.1, 26.1.2, 26.3 and 26.4.1: [current versions and receipts](docs/releases/CURRENT.md). Earlier records: [RC1 validation](docs/RC1_VALIDATION.md) · [RC1 audit](docs/RC1_AUDIT.md). Historical status below is retained for provenance.
 

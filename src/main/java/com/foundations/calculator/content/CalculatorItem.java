@@ -141,6 +141,13 @@ public class CalculatorItem extends Item {
         }
         if(kind.equals("nutrition_module")&&!level.isClientSide()&&level.getGameTime()%CalculatorConfig.integer("nutrition.restoreInterval",10)==0&&entity instanceof Player player)NutritionData.restore(player,stack,CalculatorConfig.integer("nutrition.automaticRestoreLimit",2));
     }
+    /** Charge and progress change constantly; only a different item should replay the equip animation. */
+    @Override public boolean shouldCauseReequipAnimation(ItemStack before,ItemStack after,boolean slotChanged){return slotChanged||before.getItem()!=after.getItem();}
+    /** Analysed circuits read "Circuit 1A" when stable and "Circuit 1B" otherwise, so they can be told apart when sorting. */
+    @Override public Component getName(ItemStack stack){
+        Component name=super.getName(stack);
+        return kind.startsWith("circuit_board_")&&CircuitData.analysed(stack)?name.copy().append(CircuitData.stable(stack)?"A":"B"):name;
+    }
     public boolean isBarVisible(ItemStack stack){return capacity>0;}
     public int getBarWidth(ItemStack stack){long cap=maxEnergyLong(stack);return cap<=0?0:(int)Math.min(13,13.0*energyLong(stack)/Math.max(1L,cap));}
     public int getBarColor(ItemStack stack){return 0x48cbdc;}

@@ -28,6 +28,7 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
     public void render(MachineBlockEntity m,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         String kind=m.kind();double clock=m.getLevel()==null?0:(m.getLevel().getGameTime()+partial)*ClientConfig.animationSpeed();
         if(kind.equals("reinforced_chest")){chest(m,partial,pose,buffers,light,overlay);return;}
+        int beam=beamHeight(m);if(beam>0)net.minecraft.client.renderer.blockentity.BeaconRenderer.renderBeaconBeam(pose,buffers,Content.id("textures/legacy_calculator/blocks/locator_beam.png"),partial,1,m.getLevel().getGameTime(),0,beam,0xffffffff,.2f,.25f);
         if(kind.equals("calculator_screen_block")){display(m,pose,buffers,light);return;}
         if(!MODELED.contains(kind)&&!kind.equals("fabrication_chamber")&&!kind.equals("analysing_chamber"))return;
         pose.pushPose();pose.translate(.5,1.5,.5);pose.mulPose(Axis.YP.rotationDegrees(-m.getBlockState().getValue(MachineBlock.FACING).toYRot()));pose.mulPose(Axis.XP.rotationDegrees(180));
@@ -72,5 +73,12 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
         String capacity="/ "+com.foundations.calculator.core.EnergyDisplay.compact(m.program.getLong("ScreenCapacity"));font.drawInBatch(capacity,-font.width(capacity)/2f,12,0xffc4d5df,false,pose.last().pose(),buffers,Font.DisplayMode.NORMAL,0,light);pose.popPose();
     }
     public boolean shouldRenderOffScreen(MachineBlockEntity m){return m.kind().equals("conductor_mast")||m.kind().equals("weather_station");}
-    public AABB getRenderBoundingBox(MachineBlockEntity m){return new AABB(m.getBlockPos()).inflate(2,4,2);}
+    /** The original's optional beam ends at the first solid block above. */
+    private static int beamHeight(MachineBlockEntity machine){
+        if(!machine.kind().equals("calculator_locator")||!machine.getBlockState().getValue(MachineBlock.ACTIVE)||!ClientConfig.SPEC.isLoaded()||!ClientConfig.LOCATOR_BEAM.get())return 0;
+        var level=machine.getLevel();var pos=machine.getBlockPos().mutable();
+        for(int i=1;i<256;i++){pos.move(net.minecraft.core.Direction.UP);if(level.getBlockState(pos).isFaceSturdy(level,pos,net.minecraft.core.Direction.UP))return i;}
+        return 256;
+    }
+    public AABB getRenderBoundingBox(MachineBlockEntity m){var box=new AABB(m.getBlockPos()).inflate(2,4,2);int beam=beamHeight(m);return beam>0?box.expandTowards(0,beam,0):box;}
 }

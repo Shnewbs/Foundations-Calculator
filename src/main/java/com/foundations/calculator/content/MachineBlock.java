@@ -48,10 +48,23 @@ public class MachineBlock extends BaseEntityBlock {
     @Override protected BlockState updateShape(BlockState s,net.minecraft.core.Direction d,BlockState n,LevelAccessor l,BlockPos p,BlockPos np){
         return kind().equals("calculator_screen_block")&&d==s.getValue(FACING).getOpposite()&&n.isAir()?Blocks.AIR.defaultBlockState():super.updateShape(s,d,n,l,p,np);
     }
-    /** A working locator or lit gas lantern smokes, as in the original. */
+    static void smoke(Level l,BlockPos p,net.minecraft.util.RandomSource random,double height){
+        double x=p.getX()+random.nextFloat(),y=p.getY()+height,z=p.getZ()+random.nextFloat();
+        for(int i=0;i<2;i++)l.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,x,y,z,0,0,0);
+    }
+    /** Smoke and sparks from working machines, as in the original. */
     @Override public void animateTick(BlockState s,Level l,BlockPos p,net.minecraft.util.RandomSource random){
-        if(s.getValue(ACTIVE)&&(kind().equals("calculator_locator")||kind().equals("gas_lantern_off")))for(int i=0;i<2;i++)
-            l.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,p.getX()+random.nextFloat(),p.getY()+.5,p.getZ()+random.nextFloat(),0,0,0);
+        if(!com.foundations.calculator.core.ClientConfig.flag(com.foundations.calculator.core.ClientConfig.ANIMATIONS))return;
+        switch(kind()){
+            case "calculator_locator","gas_lantern_off"->{if(s.getValue(ACTIVE))smoke(l,p,random,.5);}
+            case "transmitter"->{smoke(l,p,random,.5);smoke(l,p,random,1.5);}
+            case "atomic_multiplier"->{if(l.getBlockEntity(p) instanceof MachineBlockEntity m&&m.progress>0)smoke(l,p,random,.5);}
+            case "fabrication_chamber"->{if(l.getBlockEntity(p) instanceof MachineBlockEntity m&&m.progress>0)for(int x=-1;x<=1;x+=2)for(int z=-1;z<=1;z+=2){
+                l.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,p.getX()+.5+.1*x,p.getY()+.5,p.getZ()+.5+.1*z,0,0,0);
+                l.addParticle(net.minecraft.core.particles.DustParticleOptions.REDSTONE,p.getX()+.5+.1*x,p.getY()+.5,p.getZ()+.5+.1*z,0,0,0);
+            }}
+            default->{}
+        }
     }
     public String kind(){return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this).getPath();}
     public int height(){return kind().equals("conductor_mast")?4:kind().equals("scarecrow")?3:1;}

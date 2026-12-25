@@ -105,7 +105,7 @@ public final class Content {
         addBlock("stone_assimilator",()->new MachineBlock(ContentProperties.block("stone_assimilator",BlockBehaviour.Properties.of().strength(1.0f,12.0f).lightLevel(s->9).noOcclusion())),true,false);
         addBlock("algorithm_assimilator",()->new MachineBlock(ContentProperties.block("algorithm_assimilator",BlockBehaviour.Properties.of().strength(1.0f,12.0f).lightLevel(s->9).noOcclusion())),true,false);
         addBlock("gas_lantern_off",()->new GasLanternBlock(ContentProperties.block("gas_lantern_off",BlockBehaviour.Properties.of().strength(0.1f,6f).noOcclusion().lightLevel(s->s.getValue(MachineBlock.ACTIVE)?15:0))),true,false);
-        addBlock("lantern",()->new LanternBlock(ContentProperties.block("lantern",BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN))),false,false);
+        addBlock("lantern",()->new BasicLanternBlock(ContentProperties.block("lantern",BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN))),false,false);
         addBlock("scarecrow",()->new MachineBlock(ContentProperties.block("scarecrow",BlockBehaviour.Properties.of().strength(0.5f,14.399999999999999f).noOcclusion())),true,false);
         addBlock("amethyst_log",()->new RotatedPillarBlock(ContentProperties.block("amethyst_log",BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG))),false,false);
         addBlock("amethyst_planks",()->new Block(ContentProperties.block("amethyst_planks",BlockBehaviour.Properties.of().strength(2.0f,10.0f))),false,false);
@@ -161,7 +161,7 @@ public final class Content {
         addBlock("flawless_diamond_block",()->new Block(ContentProperties.block("flawless_diamond_block",BlockBehaviour.Properties.of().strength(2.0f,10.0f))),false,false);
         addBlock("fire_diamond_block",()->new Block(ContentProperties.block("fire_diamond_block",BlockBehaviour.Properties.of().strength(2.0f,10.0f))),false,false);
         addBlock("electric_diamond_block",()->new Block(ContentProperties.block("electric_diamond_block",BlockBehaviour.Properties.of().strength(2.0f,10.0f))),false,false);
-        addBlock("end_diamond_block",()->new Block(ContentProperties.block("end_diamond_block",BlockBehaviour.Properties.of().strength(2.0f,10.0f))),false,false);
+        addBlock("end_diamond_block",()->new EndDiamondBlock(ContentProperties.block("end_diamond_block",BlockBehaviour.Properties.of().strength(2.0f,10.0f))),false,false);
         addBlock("redstone_ingot_block",()->new Block(ContentProperties.block("redstone_ingot_block",BlockBehaviour.Properties.of().strength(2.0f,10.0f))),false,false);
         addBlock("stable_stone_normal",()->new ConnectedDecorBlock(ContentProperties.block("stable_stone_normal",BlockBehaviour.Properties.of().strength(1.0f,12.0f))),false,false);
         addBlock("stable_stone_black",()->new ConnectedDecorBlock(ContentProperties.block("stable_stone_black",BlockBehaviour.Properties.of().strength(1.0f,12.0f))),false,false);

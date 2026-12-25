@@ -150,6 +150,7 @@ Materials: `reinforced`, `redstone`, `enriched_gold`, `reinforced_iron`, `weaken
 | `chestLidAnimation` | true | boolean |
 | `threeDimensionalTools` | true | boolean; F3+T after change |
 | `displayItemsInMachines` | true | boolean |
+| `locatorBeam` | false | boolean; light beam above working Calculator Locators |
 | `animationSpeed` | 1.0 | 0…10 |
 | `chestLidSpeed` | 0.1 | 0.01…1 |
 | `machineRenderDistance` | 64 | 16…256 blocks |

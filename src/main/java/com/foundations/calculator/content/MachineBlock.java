@@ -64,19 +64,22 @@ public class MachineBlock extends BaseEntityBlock {
             default->{}
         }
     }
+    /** Program values that travel with the dropped machine. */
+    private java.util.List<String> keptValues(){return kind().endsWith("_greenhouse")?java.util.List.of("Carbon"):kind().equals("stone_assimilator")?java.util.List.of("health","hunger"):java.util.List.of();}
     /** Dropped machines keep their stored energy, greenhouse carbon and assimilator points, as in the original; creative cubes refill themselves. */
     @Override protected java.util.List<net.minecraft.world.item.ItemStack> getDrops(BlockState s,net.minecraft.world.level.storage.loot.LootParams.Builder params){
         var drops=super.getDrops(s,params);
         if(params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY) instanceof MachineBlockEntity m&&!kind().equals("creative_power_cube"))for(var drop:drops)if(drop.is(asItem())){
             if(m.energy.stored()>0)drop.set(Content.ENERGY_LONG.get(),m.energy.stored());
-            int carbon=kind().endsWith("_greenhouse")?m.program.getIntOr("Carbon",0):0,points=kind().endsWith("_assimilator")?m.nutrient:0;
-            if(carbon>0||points>0){var tag=com.foundations.calculator.core.CircuitData.tag(drop);if(carbon>0)tag.putInt("Carbon",carbon);if(points>0)tag.putInt("Nutrient",points);UtilityItems.put(drop,tag);}
+            var tag=com.foundations.calculator.core.CircuitData.tag(drop);boolean kept=false;
+            for(String key:keptValues()){int value=m.program.getIntOr(key,0);if(value>0){tag.putInt(key,value);kept=true;}}
+            if(kept)UtilityItems.put(drop,tag);
         }
         return drops;
     }
     public String kind(){return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this).getPath();}
     public int height(){return kind().equals("conductor_mast")?4:kind().equals("scarecrow")?3:1;}
-    public void setPlacedBy(Level l,BlockPos p,BlockState s,net.minecraft.world.entity.LivingEntity placer,net.minecraft.world.item.ItemStack stack){super.setPlacedBy(l,p,s,placer,stack);if(!l.isClientSide()&&stack.has(Content.ENERGY_LONG.get())&&l.getBlockEntity(p) instanceof MachineBlockEntity charged){charged.energy.load(Math.min(stack.get(Content.ENERGY_LONG.get()),charged.energy.capacity()));charged.setChanged();}if(!l.isClientSide()&&(kind().endsWith("_greenhouse")||kind().endsWith("_assimilator"))&&l.getBlockEntity(p) instanceof MachineBlockEntity kept){var tag=com.foundations.calculator.core.CircuitData.tag(stack);if(kind().endsWith("_greenhouse"))kept.program.putInt("Carbon",Math.clamp(tag.getIntOr("Carbon",0),0,100000));else kept.nutrient=Math.max(0,tag.getIntOr("Nutrient",0));kept.setChanged();}if(!l.isClientSide()&&placer instanceof Player player&&l.getBlockEntity(p) instanceof MachineBlockEntity machine){com.foundations.calculator.core.UuidTags.put(machine.program,"Owner",player.getUUID());machine.setChanged();}if(!l.isClientSide())for(int i=1;i<height();i++)l.setBlockAndUpdate(p.above(i),Content.EXTENSION.get().defaultBlockState().setValue(MachineExtensionBlock.HEIGHT,i));}
+    public void setPlacedBy(Level l,BlockPos p,BlockState s,net.minecraft.world.entity.LivingEntity placer,net.minecraft.world.item.ItemStack stack){super.setPlacedBy(l,p,s,placer,stack);if(!l.isClientSide()&&stack.has(Content.ENERGY_LONG.get())&&l.getBlockEntity(p) instanceof MachineBlockEntity charged){charged.energy.load(Math.min(stack.get(Content.ENERGY_LONG.get()),charged.energy.capacity()));charged.setChanged();}if(!l.isClientSide()&&!keptValues().isEmpty()&&l.getBlockEntity(p) instanceof MachineBlockEntity kept){var tag=com.foundations.calculator.core.CircuitData.tag(stack);for(String key:keptValues())kept.program.putInt(key,Math.clamp(tag.getIntOr(key,0),0,key.equals("Carbon")?100000:Integer.MAX_VALUE));kept.setChanged();}if(!l.isClientSide()&&placer instanceof Player player&&l.getBlockEntity(p) instanceof MachineBlockEntity machine){com.foundations.calculator.core.UuidTags.put(machine.program,"Owner",player.getUUID());machine.setChanged();}if(!l.isClientSide())for(int i=1;i<height();i++)l.setBlockAndUpdate(p.above(i),Content.EXTENSION.get().defaultBlockState().setValue(MachineExtensionBlock.HEIGHT,i));}
     protected RenderShape getRenderShape(BlockState s){return MODELED.contains(kind())?RenderShape.INVISIBLE:RenderShape.MODEL;}
     public BlockEntity newBlockEntity(BlockPos p,BlockState s){return new MachineBlockEntity(p,s);}
     @Nullable public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level,BlockState s,BlockEntityType<T> type){

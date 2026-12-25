@@ -366,7 +366,7 @@ public final class Content {
     private static void addBlock(String id,Supplier<Block> factory,boolean machine,boolean pending){
         var b=BLOCKS.register(id,factory);BLOCKS_BY_ID.put(id,b);if(machine)MACHINE_BLOCKS.add(b);
         if(!id.startsWith("crop_"))ITEMS_BY_ID.put(id,ITEMS.register(id,()->new BlockItem(b.get(),ContentProperties.item(id,new Item.Properties().useBlockDescriptionPrefix())){
-            public void appendHoverText(ItemStack s,TooltipContext c,net.minecraft.world.item.component.TooltipDisplay display,java.util.function.Consumer<Component> tooltip,TooltipFlag f){super.appendHoverText(s,c,display,tooltip,f);if(pending)tooltip.accept(Component.literal("Port pending — not functional in this alpha").withStyle(net.minecraft.ChatFormatting.RED));}
+            public void appendHoverText(ItemStack s,TooltipContext c,net.minecraft.world.item.component.TooltipDisplay display,java.util.function.Consumer<Component> tooltip,TooltipFlag f){super.appendHoverText(s,c,display,tooltip,f);if(s.has(ENERGY_LONG.get())&&com.foundations.calculator.core.ClientConfig.flag(com.foundations.calculator.core.ClientConfig.ENERGY_TOOLTIPS))tooltip.accept(Component.literal(com.foundations.calculator.core.EnergyDisplay.formatFE(s.get(ENERGY_LONG.get()),com.foundations.calculator.core.CalculatorConfig.machineCapacity(id,MachineDefinition.forMachine(id).capacity()))));if(pending)tooltip.accept(Component.literal("Port pending — not functional in this alpha").withStyle(net.minecraft.ChatFormatting.RED));}
         }));
     }
     public static Identifier id(String s){return Identifier.fromNamespaceAndPath(FoundationsCalculator.ID,s);}

@@ -123,6 +123,10 @@ public final class PortedFeatureAssertions {
         check.accept(state.getBlock() instanceof GasLanternBlock&&state.getValue(GasLanternBlock.WALL)&&state.getValue(MachineBlock.FACING)==Direction.EAST&&state.getShape(level,at).max(Direction.Axis.X)<.4,"A Gas Lantern placed on a wall hangs from it");
         clear(level,pos);state=level.getBlockState(at);
         check.accept(state.getBlock() instanceof GasLanternBlock&&!state.getValue(GasLanternBlock.WALL),"A Gas Lantern stands on its own once the wall is gone");
+        clear(level,at);level.setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());stack=new ItemStack(Content.item("lantern"));player.setItemInHand(InteractionHand.MAIN_HAND,stack);
+        stack.useOn(new net.minecraft.world.item.context.UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(pos).add(.5,0,0),Direction.EAST,pos,false)));
+        state=level.getBlockState(at);check.accept(state.is(Content.block("lantern"))&&state.getValue(GasLanternBlock.WALL)&&state.getShape(level,at).max(Direction.Axis.X)<.4,"A Lantern placed on a wall hangs from it");
+        clear(level,pos);check.accept(level.isEmptyBlock(at),"A Lantern falls with its wall");
         player.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);clear(level,at);sweep(level,new AABB(at).inflate(3));
     }
     private static void sides(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){

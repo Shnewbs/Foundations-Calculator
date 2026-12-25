@@ -29,7 +29,7 @@
     },
     {
       "type": "recipe",
-      "text": "Obtaining Small Tanzanite",
+      "text": "Obtaining Tanzanite",
       "target": "item:foundations_calculator:small_tanzanite",
       "options": {
         "profile": ""
@@ -41,7 +41,7 @@
     },
     {
       "type": "recipe",
-      "text": "Obtaining Shard Tanzanite",
+      "text": "Obtaining Tanzanite Shard",
       "target": "item:foundations_calculator:shard_tanzanite",
       "options": {
         "profile": ""

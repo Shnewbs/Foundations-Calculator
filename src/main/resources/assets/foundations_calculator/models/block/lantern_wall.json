@@ -1,0 +1,6 @@
+{
+  "parent": "foundations_calculator:legacy_calculator/block/lantern_side",
+  "textures": {
+    "0": "foundations_calculator:legacy_calculator/model/lantern"
+  }
+}

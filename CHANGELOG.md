@@ -13,7 +13,12 @@ Release candidate (GitHub prerelease / CurseForge beta), not stable.
 
 ## Restored from the original 1.12.2 mod
 
-- Gas Lanterns hang on walls. Lit lanterns and working locators smoke.
+- Lanterns and Gas Lanterns hang on walls, and Lanterns use their own model instead of the vanilla one.
+- Smoke, sparks and portal particles from lit lanterns, working locators, Atomic Multipliers, Fabrication Chambers, transmitters and End Diamond Blocks. The `machineAnimations` client setting turns the machine ones off.
+- Optional light beam above working Calculator Locators: set `locatorBeam` in the client config. It is off by default, as in the original.
+- Original item names, such as "Circuit 1", "Amethyst Shard" and "Gas Lantern", and the original's Chinese and Russian item and block names.
+- JEI and EMI list the Sickle for leaf harvesting.
+- Throwing an Ender Pearl through a Flawless Calculator makes a sound.
 - Separators, the Reinforced Furnace, Analysing Chamber, nutrition processors and Advanced Power Cube show which sides are set to output. Separators and the furnace light up while they run.
 - Rotten Pears work as slime balls in recipes that accept the common slime ball tag.
 

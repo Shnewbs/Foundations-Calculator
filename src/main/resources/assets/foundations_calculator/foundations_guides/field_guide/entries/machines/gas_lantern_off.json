@@ -1,7 +1,7 @@
 {
   "id": "foundations_calculator:machines/gas_lantern_off",
   "chapter": "foundations_calculator:machines",
-  "title": "Gas Lantern Off",
+  "title": "Gas Lantern",
   "order": 73,
   "items": [
     "foundations_calculator:gas_lantern_off"

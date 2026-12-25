@@ -52,12 +52,12 @@ with zipfile.ZipFile(jar) as z:
             rel=source.relative_to(root/'src/main/resources').as_posix()
             assert rel in names and z.read(rel)==source.read_bytes(),f'Stale/missing resource {rel}'
     recipes=[n for n in names if n.startswith('data/foundations_calculator/recipe/') and n.endswith('.json')]
-    assert len(recipes)==910,f'Expected 910 recipes, got {len(recipes)}'
+    assert len(recipes)==911,f'Expected 911 recipes, got {len(recipes)}'
     assert 'assets/foundations_calculator/foundations_guides/field_guide/book.json' in names
     assert 'data/foundations_calculator/patchouli_books/field_guide/book.json' in names
 
 catalog=json.loads((root/'tools/configuration_catalog.json').read_text())
-assert len(catalog)==4274 and len({v['key'] for v in catalog})==4274,'Server configuration key count changed unexpectedly'
+assert len(catalog)==4282 and len({v['key'] for v in catalog})==4282,'Server configuration key count changed unexpectedly'
 assert catalog==json.loads((root/'src/main/resources/foundations/configuration.json').read_text()),'Runtime config catalog differs from generator catalog'
 book=json.loads((root/'src/main/resources/assets/foundations_calculator/foundations_guides/field_guide/book.json').read_text())
 assert book.get('revision')==version,'Guide revision does not match mod version'
@@ -107,7 +107,7 @@ report={
     'neoforge_compatibility':compatibility,
     'gametests':counts,
     'required_gametests':required_tests,
-    'recipes':910,
+    'recipes':911,
     'server_settings':len(catalog),
     'guide_entries':len(book['entries']),
     'jar_sha256':hashlib.sha256(jar.read_bytes()).hexdigest(),

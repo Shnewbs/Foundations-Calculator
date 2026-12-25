@@ -163,10 +163,10 @@ public final class PortedFeatureAssertions {
         ((MachineBlockEntity)level.getBlockEntity(at)).energy.load(0);sweep(level,new AABB(at).inflate(4));level.destroyBlock(at,true);
         check.accept(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(at).inflate(4)).stream().noneMatch(e->e.getItem().has(Content.ENERGY_LONG.get())),"Empty machines still stack");
         for(String kind:new String[]{"basic_greenhouse","stone_assimilator"}){
-            clear(level,at);sweep(level,new AABB(at).inflate(4));level.setBlockAndUpdate(at,Content.block(kind).defaultBlockState());var used=(MachineBlockEntity)level.getBlockEntity(at);used.program.putInt("Carbon",777);used.nutrient=55;level.destroyBlock(at,true);
+            clear(level,at);sweep(level,new AABB(at).inflate(4));level.setBlockAndUpdate(at,Content.block(kind).defaultBlockState());var used=(MachineBlockEntity)level.getBlockEntity(at);used.program.putInt("Carbon",777);used.program.putInt("health",55);used.program.putInt("hunger",66);level.destroyBlock(at,true);
             var kept=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(at).inflate(4)).stream().map(net.minecraft.world.entity.item.ItemEntity::getItem).filter(s->s.is(Content.item(kind))).findFirst().orElse(ItemStack.EMPTY).copy();
             level.setBlockAndUpdate(at,Content.block(kind).defaultBlockState());Content.block(kind).setPlacedBy(level,at,level.getBlockState(at),player,kept);var placed=(MachineBlockEntity)level.getBlockEntity(at);
-            check.accept(kind.equals("basic_greenhouse")?placed.program.getIntOr("Carbon",0)==777:placed.nutrient==55,kind+" keeps its stored carbon or points");
+            check.accept(kind.equals("basic_greenhouse")?placed.program.getIntOr("Carbon",0)==777:placed.program.getIntOr("health",0)==55&&placed.program.getIntOr("hunger",0)==66,kind+" keeps its stored carbon or points");
         }
         clear(level,at);sweep(level,new AABB(at).inflate(4));
     }

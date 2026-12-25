@@ -41,7 +41,7 @@
     },
     {
       "type": "recipe",
-      "text": "Obtaining Reinforced Stone Brick",
+      "text": "Obtaining Reinforced Stone Bricks",
       "target": "item:foundations_calculator:reinforced_stone_brick",
       "options": {
         "profile": ""
@@ -137,7 +137,7 @@
     },
     {
       "type": "recipe",
-      "text": "Obtaining Reinforced Dirt Brick",
+      "text": "Obtaining Reinforced Dirt Bricks",
       "target": "item:foundations_calculator:reinforced_dirt_brick",
       "options": {
         "profile": ""

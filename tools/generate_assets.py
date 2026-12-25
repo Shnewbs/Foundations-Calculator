@@ -127,7 +127,11 @@ for e in entries:
     write(A/'models/block'/f'{id}_{i}.json',derivedmodel);states[k]={'model':defaultmodel+'_'+str(i)}
   else:states={'':{'model':defaultmodel}}
  elif id=='lantern':
-  states={'hanging=false':{'model':'minecraft:block/lantern'},'hanging=true':{'model':'minecraft:block/lantern_hanging'}};write(A/'models/block'/f'{id}.json',{'parent':'minecraft:block/lantern'})
+  tex={'0':N+':legacy_calculator/model/lantern'};legacy_model=N+':legacy_calculator/block/lantern';raised=load(root/'models/block/lantern.json')['elements']
+  for element in raised:element['from'][1]+=4;element['to'][1]+=4
+  write(A/'models/block'/f'{id}.json',{'parent':legacy_model,'textures':tex});write(A/'models/block'/f'{id}_wall.json',{'parent':legacy_model+'_side','textures':tex})
+  write(A/'models/block'/f'{id}_hanging.json',{'textures':{**tex,'particle':N+':legacy_sonarcore/blocks/reinforcedstone'},'elements':raised})
+  states={'hanging=false,wall=false':{'model':defaultmodel},'hanging=true,wall=false':{'model':defaultmodel+'_hanging'},**{f'facing={side},wall=true':{'model':defaultmodel+'_wall','y':rot} for side,rot in [('east',0),('south',90),('west',180),('north',270)]}}
  else:
   if id.endswith(('_sapling','_leaves')):base['render_type']='minecraft:cutout'
   write(A/'models/block'/f'{id}.json',base)

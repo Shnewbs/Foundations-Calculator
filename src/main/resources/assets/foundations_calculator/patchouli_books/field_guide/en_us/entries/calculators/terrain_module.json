@@ -1,5 +1,5 @@
 {
-  "name": "Terrain Module",
+  "name": "Basic Terrain Module",
   "category": "foundations_calculator:calculators",
   "icon": "foundations_calculator:terrain_module",
   "sortnum": 83,

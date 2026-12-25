@@ -125,7 +125,7 @@
     },
     {
       "type": "recipe",
-      "text": "Obtaining Pear Log",
+      "text": "Obtaining Pear Wood",
       "target": "item:foundations_calculator:pear_log",
       "options": {
         "profile": ""

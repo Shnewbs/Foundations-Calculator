@@ -8,7 +8,7 @@ public final class ClientConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.EnumValue<Theme> THEME;
     public static final ModConfigSpec.EnumValue<EnergyUnit> ENERGY_UNIT;
-    public static final ModConfigSpec.BooleanValue ANIMATIONS,CHEST_ANIMATION,TOOL_MODELS,DISPLAY_ITEMS,SLOT_HINTS,ENERGY_TOOLTIPS,INSTRUCTIONS,GUIDE_REDIRECT;
+    public static final ModConfigSpec.BooleanValue ANIMATIONS,CHEST_ANIMATION,TOOL_MODELS,DISPLAY_ITEMS,SLOT_HINTS,ENERGY_TOOLTIPS,INSTRUCTIONS,GUIDE_REDIRECT,LOCATOR_BEAM;
     public static final ModConfigSpec.DoubleValue ANIMATION_SPEED,CHEST_SPEED;
     public static final ModConfigSpec.IntValue RENDER_DISTANCE,ACCENT,BACKGROUND,PANEL,TEXT,MUTED,SLOT,PROGRESS;
     static {
@@ -17,6 +17,7 @@ public final class ClientConfig {
         ANIMATIONS=b.define("machineAnimations",true);CHEST_ANIMATION=b.define("chestLidAnimation",true);
         TOOL_MODELS=b.comment("Use the original 3D tools. Reload resources with F3+T after changing.").define("threeDimensionalTools",true);
         DISPLAY_ITEMS=b.define("displayItemsInMachines",true);
+        LOCATOR_BEAM=b.comment("Show a light beam above working Calculator Locators.").define("locatorBeam",false);
         ANIMATION_SPEED=b.defineInRange("animationSpeed",1.0,0,10);CHEST_SPEED=b.defineInRange("chestLidSpeed",.1,.01,1);
         RENDER_DISTANCE=b.defineInRange("machineRenderDistance",64,16,256);
         ACCENT=b.comment("Palette colors are decimal RGB integers, 0–16777215.").defineInRange("accent",0x47acb9,0,0xffffff);

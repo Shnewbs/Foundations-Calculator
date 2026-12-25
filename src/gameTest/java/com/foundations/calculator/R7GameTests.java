@@ -68,8 +68,8 @@ public final class R7GameTests {
     @GameTest(template="large",batch="r7") public static void inventoryValidityAgreesWithInsertionGate(GameTestHelper h) {
         var machine=machine(h,"processing_chamber");var face=Direction.NORTH;var cached=machine.automation(face);
         for(int mode:new int[]{2,3}){setFace(machine,face,mode);
-            h.assertTrue(!cached.isItemValid(0,new ItemStack(Items.DIRT))&&cached.insertItem(0,new ItemStack(Items.DIRT),false).getCount()==1,"Output/disabled inventory advertises no insertion");}
-        setFace(machine,face,1);h.assertTrue(cached.isItemValid(0,new ItemStack(Items.DIRT)),"Input side recovers cached validity");h.succeed();
+            h.assertTrue(!cached.isItemValid(0,new ItemStack(Content.item("circuit_damaged_0")))&&cached.insertItem(0,new ItemStack(Content.item("circuit_damaged_0")),false).getCount()==1,"Output/disabled inventory advertises no insertion");}
+        setFace(machine,face,1);h.assertTrue(cached.isItemValid(0,new ItemStack(Content.item("circuit_damaged_0"))),"Input side recovers cached validity");h.succeed();
     }
     @GameTest(template="large",batch="r7") public static void greenhouseImportsFollowFrontSideAndMasterSwitch(GameTestHelper h) {
         var house=machine(h,"basic_greenhouse");frame(h,house);

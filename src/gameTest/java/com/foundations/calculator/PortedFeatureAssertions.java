@@ -22,7 +22,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 public final class PortedFeatureAssertions {
     public static void run(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> assertions){
         var failed=new ArrayList<String>();BiConsumer<Boolean,String> check=(passed,message)->{if(passed)assertions.accept(true,message);else failed.add(message);};
-        wood(level,pos,check);terrain(check);leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);lantern(level,pos,check);sides(level,pos,check);held(level,check);tall(level,pos,check);screens(level,pos,check);charged(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);
+        wood(level,pos,check);terrain(check);leaves(level,pos,check);jump(level,pos,check);dispensers(level,pos,check);shapes(level,pos,check);lantern(level,pos,check);sides(level,pos,check);held(level,check);tall(level,pos,check);screens(level,pos,check);charged(level,pos,check);automated(level,pos,check);plug(level,pos,check);extractor(level,pos,check);plants(level,pos,check);
         assertions.accept(failed.isEmpty(),"Ported features: "+String.join(" | ",failed));
         System.out.println("FOUNDATIONS_PORTED_FEATURES_PASSED");
     }
@@ -131,6 +131,21 @@ public final class PortedFeatureAssertions {
         check.accept(level.getBlockState(at).useWithoutItem(level,player,new BlockHitResult(Vec3.atCenterOf(at),Direction.EAST,at,false))==net.minecraft.world.InteractionResult.PASS,"Calculator Screens open no menu");
         clear(level,at);clear(level,at.west());sweep(level,new AABB(at).inflate(4));
     }
+    private static void automated(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
+        BlockPos at=pos.above();
+        String[][] cases={{"reinforced_furnace","0","minecraft:iron_ore","soil"},{"co2_generator","0","minecraft:coal","soil"},{"starch_extractor","0","minecraft:coal","minecraft:dirt"},{"starch_extractor","1","minecraft:potato","minecraft:dirt"},{"hunger_processor","0","minecraft:apple","minecraft:dirt"},{"analysing_chamber","0","circuit_board_0","minecraft:dirt"},{"atomic_multiplier","0","minecraft:dirt","minecraft:iron_pickaxe"}};
+        for(var c:cases){
+            clear(level,at);level.setBlockAndUpdate(at,Content.block(c[0]).defaultBlockState());var machine=(MachineBlockEntity)level.getBlockEntity(at);int slot=Integer.parseInt(c[1]);var port=machine.automation(Direction.UP);
+            for(int k=2;k<4;k++){
+                var item=c[k].startsWith("minecraft:")?net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(named(c[k])).findFirst().orElseThrow():Content.item(c[k]);
+                check.accept(port.insertItem(slot,new ItemStack(item),true).isEmpty()==(k==2),"Pipes "+(k==2?"can":"cannot")+" insert "+c[k]+" into "+c[0]);
+            }
+        }
+        clear(level,at);level.setBlockAndUpdate(at,Content.block("stone_separator").defaultBlockState());var separator=(MachineBlockEntity)level.getBlockEntity(at);
+        check.accept(!separator.automation(Direction.UP).insertItem(0,new ItemStack(Items.APPLE),true).isEmpty()&&separator.inventory.isItemValid(0,new ItemStack(Items.APPLE)),"Pipes cannot jam a separator; players are not restricted");
+        clear(level,at);
+    }
+    private static java.util.function.Predicate<net.minecraft.world.item.Item> named(String id){return i->net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).toString().equals(id);}
     private static void charged(ServerLevel level,BlockPos pos,BiConsumer<Boolean,String> check){
         BlockPos at=pos.above();clear(level,at);sweep(level,new AABB(at).inflate(4));var player=FakePlayerFactory.get(level,new GameProfile(UUID.nameUUIDFromBytes("charged".getBytes(java.nio.charset.StandardCharsets.UTF_8)),"charged"));
         level.setBlockAndUpdate(at,Content.block("power_cube").defaultBlockState());((MachineBlockEntity)level.getBlockEntity(at)).energy.load(4321);level.destroyBlock(at,true);

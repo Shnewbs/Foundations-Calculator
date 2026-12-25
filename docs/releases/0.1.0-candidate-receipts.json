@@ -250,5 +250,61 @@
       9638,
       9639
     ]
+  },
+  {
+    "project_id": 1734096,
+    "file_id": 10592476,
+    "version": "26.4.1-0.1.0-rc.7",
+    "jar_sha256": "54a711169d0e0e0878697d04391987f59d3bfeb957fe094c1bf61309a7c97556",
+    "release_type": "beta",
+    "game_version_ids": [
+      17636,
+      10150,
+      14454,
+      9638,
+      9639
+    ]
+  },
+  {
+    "project_id": 1734096,
+    "file_id": 10592484,
+    "version": "26.1.2-0.1.0-rc.7",
+    "jar_sha256": "add86d9c199ca2e98621ea640c985a2e3a356a21bb43d3db408e877def38d46a",
+    "release_type": "beta",
+    "game_version_ids": [
+      16082,
+      10150,
+      14454,
+      9638,
+      9639
+    ]
+  },
+  {
+    "project_id": 1734096,
+    "file_id": 10592490,
+    "version": "26.3-0.1.0-rc.7",
+    "jar_sha256": "385f432880d9a1feedf5a2c6de2eef89a0ab102754117bcdd255fb502bb8c228",
+    "release_type": "beta",
+    "game_version_ids": [
+      17045,
+      10150,
+      14454,
+      9638,
+      9639
+    ]
+  },
+  {
+    "project_id": 1734096,
+    "file_id": 10592665,
+    "version": "0.1.0-rc.6",
+    "jar_sha256": "ef9f74e781a50cc723ecf70007104c8ded2b5046b522f4011fe53570b7441d11",
+    "release_type": "beta",
+    "game_version_ids": [
+      11779,
+      10150,
+      11135,
+      9638,
+      9639
+    ]
   }
 ]

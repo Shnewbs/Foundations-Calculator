@@ -4,10 +4,10 @@ Published on 2026-12-24 (UTC-8) as GitHub prereleases and CurseForge **beta** fi
 
 | Minecraft | Version | CurseForge file | JAR SHA-256 |
 |---|---|---|---|
-| 1.21.1 | `0.1.0-rc.5` | 10591381 | `880bba7e9f70897a2b9381ad54ecf98e38a8e92a3c26be73c5ba017d3d92e0bb` |
-| 26.1.2 | `26.1.2-0.1.0-rc.6` | 10591389 | `1c7dfb5242f9c7069b48107a0eddf12131f185bd8ea72e3660bb9bb96be9d74a` |
-| 26.3 | `26.3-0.1.0-rc.6` | 10591384 | `9bb204e2093c2727e731c2c52443946e7f17b67fcb31272dbe76abc25cf665e1` |
-| 26.4.1 | `26.4.1-0.1.0-rc.6` | 10591391 | `ff7525a64a3a884da639f7341b147f2c74107a2e70cac20b01b79f6349d880a9` |
+| 1.21.1 | `0.1.0-rc.6` | 10592665 | `ef9f74e781a50cc723ecf70007104c8ded2b5046b522f4011fe53570b7441d11` |
+| 26.1.2 | `26.1.2-0.1.0-rc.7` | 10592484 | `add86d9c199ca2e98621ea640c985a2e3a356a21bb43d3db408e877def38d46a` |
+| 26.3 | `26.3-0.1.0-rc.7` | 10592490 | `385f432880d9a1feedf5a2c6de2eef89a0ab102754117bcdd255fb502bb8c228` |
+| 26.4.1 | `26.4.1-0.1.0-rc.7` | 10592476 | `54a711169d0e0e0878697d04391987f59d3bfeb957fe094c1bf61309a7c97556` |
 
 Each JAR was downloaded from its GitHub release, hashed, and matched against the accepted CurseForge receipt. Receipts for every candidate since RC1 are in [0.1.0-candidate-receipts.json](0.1.0-candidate-receipts.json).
 

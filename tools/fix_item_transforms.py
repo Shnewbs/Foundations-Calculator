@@ -17,6 +17,8 @@ for entry in json.loads((p/'tools/content_catalog.json').read_text()):
  if entry['kind']!='block':continue
  f=assets/'models/item'/(entry['id']+'.json')
  if not f.exists():continue
- data=json.loads(f.read_text());data['display']=display
+ data=json.loads(f.read_text())
+ if data.get('parent')=='minecraft:item/generated':continue
+ data['display']=display
  f.write_text(json.dumps(data,indent=2)+'\n')
 print('Block item transforms updated')

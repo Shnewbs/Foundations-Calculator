@@ -91,7 +91,9 @@ public final class UtilityItems {
             if(level.addFreshEntity(grenade)){player.getCooldowns().addCooldown(battery.getItem(),CalculatorConfig.integer("module.grenade.cooldown",10));if(!player.isCreative()){if(installed)((CalculatorItem)battery.getItem()).storage(battery).extractEnergy(cost,false);else stack.shrink(1);}level.playSound(null,player.blockPosition(),SoundEvents.TNT_PRIMED,SoundSource.PLAYERS,1,1);}return true;
         }
         if(NutritionData.capacity(stack,"health")>0||NutritionData.capacity(stack,"hunger")>0){
-            NutritionData.restore(player,stack,CalculatorConfig.integer("nutrition.manualRestoreLimit",20));player.displayClientMessage(Component.literal("Health: "+NutritionData.get(stack,"health")+" · Hunger: "+NutritionData.get(stack,"hunger")),true);return true;
+            // Health and Hunger Modules act on sneak-use; a Nutrition Module only works by itself while carried.
+            boolean manual=!kind.equals("nutrition_module");if(manual&&(player.isShiftKeyDown()||stack!=battery))NutritionData.restore(player,stack,CalculatorConfig.integer("nutrition.manualRestoreLimit",20),true);
+            player.displayClientMessage(Component.literal("Health: "+NutritionData.get(stack,"health")+" · Hunger: "+NutritionData.get(stack,"hunger")+(manual&&stack==battery&&!player.isShiftKeyDown()?" · sneak-use to restore":"")),true);return true;
         }
         if(kind.equals("energy_module")){player.displayClientMessage(Component.literal(((CalculatorItem)stack.getItem()).energy(stack)+" FE stored"),true);return true;}
         if(kind.equals("warp_module")){

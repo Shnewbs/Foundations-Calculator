@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " D ",
+    "RFR",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "tag": "foundations_calculator:stable_stone"
+    },
+    "R": {
+      "item": "foundations_calculator:redstone_ingot"
+    },
+    "F": {
+      "item": "foundations_calculator:atomic_module"
+    },
+    "D": {
+      "item": "foundations_calculator:fire_diamond"
+    }
+  },
+  "result": {
+    "id": "foundations_calculator:magnetic_flux",
+    "count": 1
+  }
+}

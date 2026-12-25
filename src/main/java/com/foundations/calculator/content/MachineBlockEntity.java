@@ -25,7 +25,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     private static final Direction[] DIRECTIONS=Direction.values();
     private net.minecraft.world.level.block.Block kindBlock;
     private String cachedKind;
-    private final EnergyOperations.DiscountCache energyDiscount=new EnergyOperations.DiscountCache();
+    private final EnergyOperations.UpgradeCache upgradeCost=new EnergyOperations.UpgradeCache();
     public final StoredEnergy energy;
     public final BulkStorage bulk;
     public final MachineOutputs outputBuffer=MachineOutputs.supports(kind())?new MachineOutputs(this):null;
@@ -138,16 +138,18 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     public boolean supportsUpgrades(){return MachineDefinition.forMachine(kind()).upgrades();}
     public boolean usesEnergy(){return MachineDefinition.forMachine(kind()).usesEnergy();}
     public boolean chargesItems(){return MachineProfiles.storage(kind())||MachineProfiles.generator(kind());}
-    /** Effective per-cycle FE after installed Energy Upgrades. */
+    /** Effective per-cycle FE: Energy Upgrades lower it and Speed Upgrades raise it, as in the original. */
     public int upgradeEnergyCost(int base){return (int)Math.min(Integer.MAX_VALUE,upgradeEnergyCost((long)base));}
     public long upgradeEnergyCost(long base){
-        int amount=supportsUpgrades()?upgrades("energy_upgrade"):0;
-        return energyDiscount.apply(base,amount,CalculatorConfig.decimal("upgrades.energyDiscount",.1));
+        if(!supportsUpgrades())return Math.max(0,base);
+        return upgradeCost.apply(base,upgrades("speed_upgrade"),upgrades("energy_upgrade"),CalculatorConfig.decimal("upgrades.speedEnergyIncrease",.0625),CalculatorConfig.decimal("upgrades.energyReduction",.0625));
     }
     /** Effective processing duration after installed Speed Upgrades. */
     public int upgradeProcessTicks(int base){
-        int amount=supportsUpgrades()?upgrades("speed_upgrade"):0;
-        return Math.max(1,(int)(Math.max(1,base)/(1.0+amount*CalculatorConfig.decimal("upgrades.speedBonus",.25))));
+        int amount=supportsUpgrades()?upgrades("speed_upgrade"):0;base=Math.max(1,base);if(amount<=0)return base;
+        if(amount>=16)return Math.min(base,CalculatorConfig.integer("upgrades.fullSpeedTicks",8));
+        double ticks=base*(1-amount*CalculatorConfig.decimal("upgrades.speedTimeReduction",1/17.0))+1e-6;
+        return Math.min(base,(int)Math.max(ticks,CalculatorConfig.integer("upgrades.minimumTicks",4)));
     }
     public boolean energySideInput(Direction side){if(!CalculatorConfig.machineFlag(kind(),"energyInput"))return false;int mode=side==null?0:program.getInt("Side"+side.get3DDataValue());return mode==1||mode==0&&!MachineProfiles.generator(kind());}
     public boolean energySideOutput(Direction side){if(!CalculatorConfig.machineFlag(kind(),"energyOutput"))return false;int mode=side==null?0:program.getInt("Side"+side.get3DDataValue());return mode==2||mode==0&&(MachineProfiles.generator(kind())||MachineProfiles.storage(kind()));}
@@ -232,7 +234,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         MachinePrograms.export(this);
         if(!pending.isEmpty()){
             flushResults();setChanged();
-            if(!pending.isEmpty()){if(CalculatorConfig.flag("upgrades.allowVoid",true)&&upgrades("void_upgrade")>0)pending.clear();else return;}
+            if(!pending.isEmpty()){if(CalculatorConfig.flag("upgrades.allowVoid",true)&&upgrades("void_upgrade")>0&&!kind().equals("analysing_chamber"))pending.clear();else return;}
         }
         String k=kind();
         if(MachineProfiles.storage(k))EnergyItems.discharge(inventory,0,energy,MachineProfiles.chargingLong(k));
@@ -242,6 +244,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         if(MachinePrograms.tick(this))return;
         if(k.equals("dynamic_calculator")){DynamicProgram.tick(this);return;}
         if(k.endsWith("extractor")){generate();pushEnergy();return;}
+        if(k.equals("hand_cranked_generator"))turnCrank();
         if(ENERGY_PUSHERS.contains(k))pushEnergy();
         if(k.equals("analysing_chamber")){analyse();return;}
         if(k.equals("health_processor")||k.equals("hunger_processor")){processNutrition();return;}
@@ -353,6 +356,12 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
             ProcessTransactions.flush(pending,inventory);
         }setChanged();
     }
+    /** One turn of the Crank Handle above takes 18 ticks and gives power on every second one. */
+    private void turnCrank(){
+        if(!(level.getBlockEntity(worldPosition.above()) instanceof MachineBlockEntity handle)||!handle.kind().equals("crank_handle")||handle.lastCrankTick==Long.MIN_VALUE)return;
+        long turn=level.getGameTime()-handle.lastCrankTick;
+        if(turn>0&&turn<18&&turn%2==1)energy.receiveEnergy(CalculatorConfig.integer("generation.crankEnergyPerPulse",8),false);
+    }
     private void analyse(){
         ItemStack circuit=inventory.getStackInSlot(0);
         if(!Content.path(circuit).startsWith("circuit_board_")||CircuitData.analysed(circuit)){progress=0;return;}
@@ -363,7 +372,9 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         CircuitData.initialize(circuit,level.random);
         CompoundTag tag=CircuitData.tag(circuit);
         ProcessInput input=new ProcessInput(List.of(circuit));
+        boolean skipCommon=CalculatorConfig.flag("upgrades.allowVoid",true)&&upgrades("void_upgrade")>0;
         for(int category=0;category<=6;category++){
+            if(skipCommon&&(category==1||category==2))continue; // the Void Upgrade discards the two common rewards
             int roll=tag.getInt(category==0?"Energy":"Item"+category);
             var reward=RecipeIndex.firstMatch(level,"analysis_"+category,null,input,r->r.value()==roll);
             if(reward.isPresent()){

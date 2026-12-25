@@ -1,4 +1,4 @@
-"""Measure exact production discount arithmetic vs its bounded per-consumer cache.
+"""Measure exact production upgrade-cost arithmetic vs its bounded per-consumer cache.
 Reports JVM CPU/allocation counters, not Minecraft TPS or FPS. No Minecraft fixtures.
 """
 from pathlib import Path
@@ -10,9 +10,9 @@ public final class DiscountBenchmark {
     static volatile long sink;
     static final long[] BASES={500,1000,10_000_000_000L,Long.MAX_VALUE-13};
     static long batch(boolean cached,int count){
-        var cache=new EnergyOperations.DiscountCache();long sum=0;
+        var cache=new EnergyOperations.UpgradeCache();long sum=0;
         for(int i=0;i<count;i++){long base=BASES[(i/1000)%BASES.length];int n=1+(i/8000)%16;
-            sum+=cached?cache.apply(base,n,.1):EnergyOperations.discounted(base,n,.1);}
+            sum+=cached?cache.apply(base,n,n/2,.0625,.0625):EnergyOperations.upgraded(base,n,n/2,.0625,.0625);}
         return sink=sum;
     }
     static void measure(boolean cached,int count){
@@ -22,9 +22,9 @@ public final class DiscountBenchmark {
         System.out.println((cached?"cached":"direct")+" "+cpu+" "+bytes+" "+count);
     }
     public static void main(String[] args){
-        var cache=new EnergyOperations.DiscountCache();var random=new java.util.Random(1734096);
+        var cache=new EnergyOperations.UpgradeCache();var random=new java.util.Random(1734096);
         for(int i=0;i<20000;i++){long base=i%7==0?Long.MAX_VALUE:random.nextLong()>>>1;int n=random.nextInt(1025);double d=new double[]{0,.1,.25,1,100}[i%5];
-            long expected=EnergyOperations.discounted(base,n,d);if(cache.apply(base,n,d)!=expected||cache.apply(base,n,d)!=expected)throw new AssertionError(i);}
+            long expected=EnergyOperations.upgraded(base,n/2,n,d,d);if(cache.apply(base,n/2,n,d,d)!=expected||cache.apply(base,n/2,n,d,d)!=expected)throw new AssertionError(i);}
         for(int i=0;i<4;i++){batch(false,50000);batch(true,50000);}
         for(int i=0;i<5;i++){measure(i%2==0,200000);measure(i%2!=0,200000);}
     }

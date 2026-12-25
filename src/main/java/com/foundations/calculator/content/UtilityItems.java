@@ -54,6 +54,8 @@ public final class UtilityItems {
             if(!level.isClientSide()){if(PlayerWorldActions.destroy(c,pos,state)&&!player.isCreative())stack.hurtAndBreak(CalculatorConfig.integer("tools.obsidianKeyDamage",1),player,c.getHand()==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);}
             return InteractionResult.SUCCESS;
         }
+        // Without this the click falls through to use() and warps away instead of binding.
+        if(kind.equals("warp_module")&&player.isShiftKeyDown()&&CalculatorConfig.flag("module.warp_module.requireStableBlock",true)&&!stable(level,pos)){if(!level.isClientSide())refuse(player,"Only stable stone can be a warp destination.");return InteractionResult.FAIL;}
         if(kind.equals("warp_module")&&player.isShiftKeyDown()&&(!CalculatorConfig.flag("module.warp_module.requireStableBlock",true)||stable(level,pos))){
             if(!level.isClientSide()){var tag=CircuitData.tag(stack);tag.putLong("WarpPos",pos.asLong());tag.putString("WarpDimension",level.dimension().identifier().toString());put(stack,tag);player.sendOverlayMessage(Component.literal("Warp destination bound."));}
             return InteractionResult.SUCCESS;
@@ -78,13 +80,13 @@ public final class UtilityItems {
         }
         if(kind.equals("ender_pearl")&&stack!=battery){
             int cost=CalculatorConfig.integer("module.ender_pearl.cost",1000);if(player.getCooldowns().isOnCooldown(battery))return true;
-            if(!(battery.getItem() instanceof CalculatorItem item)||!player.isCreative()&&item.energy(battery)<cost)return true;
+            if(!(battery.getItem() instanceof CalculatorItem item)||!player.isCreative()&&item.energy(battery)<cost)return refuse(player,energy(cost));
             var pearl=new net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl(level,player,new ItemStack(Items.ENDER_PEARL));pearl.shootFromRotation(player,player.getXRot(),player.getYRot(),0,(float)CalculatorConfig.decimal("module.ender_pearl.velocity",1.5),1);if(level.addFreshEntity(pearl)){level.playSound(null,player.blockPosition(),SoundEvents.ENDER_PEARL_THROW,SoundSource.PLAYERS,.5f,1);if(!player.isCreative()){item.storage(battery).extractEnergy(cost,false);player.getCooldowns().addCooldown(battery,CalculatorConfig.integer("module.ender_pearl.cooldown",10));}}return true;
         }
         if(kind.equals("grenade")||kind.equals("baby_grenade")){
             if(!CalculatorConfig.GRENADES.get())return true;
             int cost=CalculatorConfig.integer("module.grenade.cost",10000);if(player.getCooldowns().isOnCooldown(battery))return true;
-            boolean installed=stack!=battery;if(installed&&!player.isCreative()&&(!(battery.getItem() instanceof CalculatorItem item)||item.energy(battery)<cost))return true;
+            boolean installed=stack!=battery;if(installed&&!player.isCreative()&&(!(battery.getItem() instanceof CalculatorItem item)||item.energy(battery)<cost))return refuse(player,energy(cost));
             GrenadeEntity grenade=new GrenadeEntity(level,player,kind.equals("baby_grenade"));grenade.shootFromRotation(player,player.getXRot(),player.getYRot(),0,(float)CalculatorConfig.decimal("module.grenade.velocity",1.5),1);
             if(level.addFreshEntity(grenade)){player.getCooldowns().addCooldown(battery,CalculatorConfig.integer("module.grenade.cooldown",10));if(!player.isCreative()){if(installed)((CalculatorItem)battery.getItem()).storage(battery).extractEnergy(cost,false);else stack.shrink(1);}level.playSound(null,player.blockPosition(),SoundEvents.TNT_PRIMED,SoundSource.PLAYERS,1,1);}return true;
         }
@@ -98,13 +100,14 @@ public final class UtilityItems {
             if(!target.contains("WarpPos")){player.sendOverlayMessage(Component.literal("Sneak-use a destination block to bind the module."));return true;}
             var dimension=net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,net.minecraft.resources.Identifier.parse(target.getStringOr("WarpDimension","")));
             var destination=level.getServer().getLevel(dimension);
-            if(destination==null||!dimension.equals(level.dimension())&&!CalculatorConfig.flag("module.warp_module.crossDimension",false))return true;
+            if(destination==null||!dimension.equals(level.dimension())&&!CalculatorConfig.flag("module.warp_module.crossDimension",false))return refuse(player,"The warp destination is in another dimension.");
             BlockPos p=BlockPos.of(target.getLongOr("WarpPos",0L));
-            if(!destination.getWorldBorder().isWithinBounds(p)||destination.isOutsideBuildHeight(p.above(2)))return true;
-            if(!destination.hasChunkAt(p)){if(!CalculatorConfig.flag("module.warp_module.loadDestination",false))return true;destination.getChunkAt(p);}
-            if(CalculatorConfig.flag("module.warp_module.requireStableBlock",true)&&!stable(destination,p)||!destination.isEmptyBlock(p.above())||!destination.isEmptyBlock(p.above(2)))return true;
+            if(!destination.getWorldBorder().isWithinBounds(p)||destination.isOutsideBuildHeight(p.above(2)))return refuse(player,"The warp destination is outside the world.");
+            if(!destination.hasChunkAt(p)){if(!CalculatorConfig.flag("module.warp_module.loadDestination",false))return refuse(player,"The warp destination is not loaded.");destination.getChunkAt(p);}
+            if(CalculatorConfig.flag("module.warp_module.requireStableBlock",true)&&!stable(destination,p))return refuse(player,"The warp destination is no longer stable stone.");
+            if(!destination.isEmptyBlock(p.above())||!destination.isEmptyBlock(p.above(2)))return refuse(player,"The warp destination is blocked.");
             int cost=CalculatorConfig.integer("module.warp_module.cost",1000);
-            if(!(battery.getItem() instanceof CalculatorItem item)||item.storage(battery).extractEnergy(cost,true)!=cost)return true;
+            if(!(battery.getItem() instanceof CalculatorItem item)||item.storage(battery).extractEnergy(cost,true)!=cost)return refuse(player,energy(cost));
             if(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer){
                 player.stopRiding();serverPlayer.teleportTo(destination,p.getX()+.5,p.getY()+1,p.getZ()+.5,java.util.Set.of(),player.getYRot(),player.getXRot(),false);
                 item.storage(battery).extractEnergy(cost,false);player.fallDistance=0;player.getCooldowns().addCooldown(battery,CalculatorConfig.integer("module.warp_module.cooldown",0));
@@ -113,5 +116,8 @@ public final class UtilityItems {
         if(kind.equals("jump_module")){JumpProgram.use(battery,level,player);return true;}
         return false;
     }
+    private static String energy(int cost){return "Not enough energy: "+cost+" FE needed.";}
+    /** Explain a refused use; the click still counts as handled. */
+    private static boolean refuse(Player player,String message){player.sendOverlayMessage(Component.literal(message));return true;}
     private static boolean stable(Level l,BlockPos p){var id=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(l.getBlockState(p).getBlock());return id.getNamespace().equals("foundations_calculator")&&id.getPath().startsWith("stable_stone");}
 }

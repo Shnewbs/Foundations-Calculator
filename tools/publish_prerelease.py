@@ -34,28 +34,12 @@ def main():
 **{stage} prerelease.** CurseForge category: {kind}. This is not a stable release.
 
 Fixed:
-- Fix item duplication with the Atomic Terrain Module: it copied double slabs, stacked candles and grown crops whole for the price of one item. It now copies only the direction a block faces.
-- Greenhouses, the CO2 Generator, Dynamic Calculator, Module Workstation, Atomic Multiplier, assimilators and Calculator Screens turn to face the way they were placed. Their models always faced north.
-- Calculator Screens show their text on the panel instead of floating in front of it.
-- Calculator Locators, Calculator Plugs, Rain Sensors and Gas Lanterns look active while they work.
-- Held calculators and modules no longer bob in the hand whenever their charge or progress changes.
-- Sneak-using a Warp Module on a block that is not stable stone no longer warps you away.
-- Warp, ender pearl and grenade modules say why they did nothing, for example a blocked destination or too little energy.
-- The upper parts of Conductor Masts, Weather Stations and Transmitters can be picked with the middle mouse button, have a name, and no longer drop the machine in Creative.
-- Greenhouses can be built with stairs of any material, including this mod's own.
-- This mod's wood counts as wood: its fences connect to vanilla ones, and its planks, stairs, fences, gates and saplings work in recipes and with tools that use the vanilla tags.
-
-Restored from the original 1.12.2 mod:
-- Lanterns and Gas Lanterns hang on walls, and Lanterns use their own model instead of the vanilla one.
-- Smoke, sparks and portal particles from lit lanterns, working locators, Atomic Multipliers, Fabrication Chambers, transmitters and End Diamond Blocks. The `machineAnimations` client setting turns the machine ones off.
-- Optional light beam above working Calculator Locators: set `locatorBeam` in the client config. It is off by default, as in the original.
-- Original item names, such as "Circuit 1", "Amethyst Shard" and "Gas Lantern", and the original's Chinese and Russian item and block names.
-- JEI and EMI list the Sickle for leaf harvesting.
-- Throwing an Ender Pearl through a Flawless Calculator makes a sound.
-- Analysed circuits are labelled "A" when stable and "B" otherwise, as in the original.
-- Advancement for obtaining a Flawless Calculator.
-- Separators, the Reinforced Furnace, Analysing Chamber, nutrition processors and Advanced Power Cube show which sides are set to output. Separators and the furnace light up while they run.
-- Rotten Pears work as slime balls in recipes that accept the common slime ball tag.
+- Calculator Plugs ask for a stable circuit instead of "recipe inputs", and full Calculator Locators no longer claim to be generating.
+- Calculator Screens no longer open an empty menu when used.
+- Saplings use a flat inventory icon, as in the original, instead of a dark 3D one.
+- Pipes and hoppers only insert items a machine can use (recipe ingredients, fuel, food or circuits), as in the original, instead of jamming it with anything.
+- Pipes and hoppers no longer push items into Rain Sensors, Scarecrows, Weather Stations, Transmitters and Crank Handles, where they could not be taken out. Hand Cranked Generators and Creative Power Cubes lose an input slot that did nothing. Items already inside drop when the block is broken.
+- Broken machines keep their stored energy, greenhouse carbon and assimilator points on the dropped item and get them back when placed, as in the original.
 
 Existing worlds can update directly; back up first, as with any prerelease.
 
